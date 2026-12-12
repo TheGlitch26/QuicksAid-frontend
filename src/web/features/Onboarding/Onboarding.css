@@ -1,0 +1,13 @@
+.onboarding { min-height: 100vh; min-height: calc(100 * var(--vh)); display: grid; place-items: center; padding: 20px 16px; background: var(--bg); }
+.onboarding-card { width: 100%; max-width: 560px; display: grid; gap: 22px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stepper li { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 3px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 600; }
+.stepper li .num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--line); font-size: 13px; flex: 0 0 auto; }
+.stepper li.current { border-color: var(--accent); color: var(--ink); }
+.stepper li.current .num { background: var(--accent); color: var(--on-accent); }
+.stepper li.done { border-color: var(--green); }
+.stepper li.done .num { background: var(--green); color: #fff; }
+@media (max-width: 520px) {
+  .onboarding-card { padding: 18px; }
+  .stepper li { flex-direction: column; align-items: flex-start; font-size: 13px; }
+}

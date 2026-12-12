@@ -1,0 +1,68 @@
+/* Desktop: sol rail + kontent. Mobil: yuxarı bar + aşağı naviqasiya.
+   --topbar-h və --bottomnav-h: bütün hündürlüyü tutan ekranlar (chat) bunlardan istifadə edir. */
+.app-shell { --topbar-h: 64px; --bottomnav-h: 0px; min-height: 100vh; min-height: calc(100 * var(--vh)); display: flex; background: var(--bg); }
+
+.side-rail { position: sticky; top: 0; width: 232px; flex: 0 0 232px; height: 100vh; height: calc(100 * var(--vh)); display: flex; flex-direction: column; gap: 20px; padding: 20px 14px; background: var(--chrome); border-right: 1px solid var(--line); }
+.brand, .mobile-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border: 0; background: none; }
+.brand strong, .mobile-brand strong { font: 700 24px/1 var(--font-display); }
+.side-nav { display: grid; gap: 4px; }
+.side-nav-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--touch); padding: 0 12px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--muted); font-weight: 600; text-align: left; }
+.side-nav-item:hover { background: var(--surface-alt); color: var(--ink); }
+.side-nav-item.active { background: var(--blue-soft); color: var(--blue); }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.side-nav-item .nav-dot { margin-left: auto; }
+.rail-bottom { margin-top: auto; display: grid; gap: 14px; }
+.rail-call { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.rail-call .tel-chip { flex: 1; }
+.rail-logout { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border: 0; background: none; color: var(--muted); font-weight: 600; }
+.rail-logout:hover { color: var(--ink); }
+
+.main-shell { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.top-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--topbar-h); padding: 0 28px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+.mobile-brand { display: none; }
+.top-title { font: 700 20px/1 var(--font-display); }
+.user-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 5px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); font-weight: 600; }
+
+
+.content { width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 28px 64px; }
+/* Bütün hündürlüyü tutan ekran (chat): boşluq yoxdur, səhifə özü sürüşmür */
+.content-fill { max-width: none; padding: 0; height: calc(100 * var(--vh) - var(--topbar-h) - var(--bottomnav-h)); overflow: hidden; }
+.bottom-nav { display: none; }
+
+@media (max-width: 899px) {
+  .app-shell { --topbar-h: 58px; --bottomnav-h: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .side-rail { display: none; }
+  .mobile-brand { display: flex; padding: 0; }
+  .top-title { display: none; }
+  .top-bar { padding: 0 14px; }
+  .user-chip span:last-child { display: none; }
+  .user-chip { padding: 0 5px; }
+  .content { padding: 18px 14px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .content-fill { padding: 0; }
+
+  .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-around; gap: 4px; height: var(--bottomnav-h); padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--chrome); border-top: 1px solid var(--line); }
+  /* Seçilən bölmə ikon + yazı ilə dolu kapsul olur; başqasına keçəndə kapsul ora "axır". */
+  .bottom-nav-item { position: relative; display: flex; align-items: center; justify-content: center; gap: 0; height: 46px; min-width: 46px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1; transition: background 0.25s ease, color 0.25s ease, padding 0.25s ease, gap 0.25s ease; }
+  .bottom-nav-item span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width 0.3s ease, opacity 0.2s ease; }
+  .bottom-nav-item.active { gap: 8px; padding: 0 16px; background: var(--accent); color: var(--on-accent); }
+  .bottom-nav-item.active span { max-width: 140px; opacity: 1; }
+  .bottom-nav-item .nav-dot { position: absolute; top: 6px; right: 8px; }
+
+  /* Açıq yazışmada aşağı naviqasiya gizlənir ki, söhbət bütün ekranı tutsun */
+  .app-shell:has(.chat-page.thread-open) { --bottomnav-h: 0px; }
+  .app-shell:has(.chat-page.thread-open) .bottom-nav { display: none; }
+}
+@media (max-width: 380px) {
+  .bottom-nav-item.active { padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .bottom-nav-item, .bottom-nav-item span { transition: none; } }
+
+/* Bölmələr arası keçid: yeni ekran menyudakı istiqamətdən yumşaq sürüşüb gəlir. */
+.content-fill > .screen { height: 100%; }
+.screen-forward, .screen-back { animation: screen-in 0.42s cubic-bezier(0.33, 1, 0.68, 1) backwards; }
+.screen-forward { --screen-from: min(28vw, 140px); }
+.screen-back { --screen-from: max(-28vw, -140px); }
+@keyframes screen-in { from { opacity: 0; transform: translateX(var(--screen-from)); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .screen-forward, .screen-back { animation: none; } }
+.main-shell { overflow-x: clip; }

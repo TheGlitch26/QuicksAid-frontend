@@ -1,0 +1,78 @@
+/* İlk yardım: kartlar, addımlar, ritm sayğacı. İllüstrasiya rəngləri hər iki temada oxunaqlıdır. */
+.fa-art { --fa-skin: #f2c7a5; --fa-cloth: #3b82f6; --fa-helper: #0f766e; --fa-line: #334155; --fa-red: #dc2626; --fa-water: #38bdf8; display: block; width: 100%; height: auto; }
+:root[data-theme='dark'] .fa-art { --fa-line: #94a3b8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .fa-art { --fa-line: #94a3b8; } }
+.fa-art-bg { fill: color-mix(in srgb, var(--fa-tone, var(--blue)) 10%, var(--surface)); }
+.tone-red { --fa-tone: var(--red); }
+.tone-orange { --fa-tone: var(--st-orange); }
+.tone-blue { --fa-tone: var(--blue); }
+
+.fa-alert { position: sticky; top: 8px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--red-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+.fa-alert > svg { color: var(--red); flex: 0 0 auto; }
+.fa-alert span { font-size: 14px; font-weight: 600; }
+.fa-sos { white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.fa-search { max-width: 520px; }
+.fa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fa-tile { display: grid; gap: 6px; width: 100%; height: 100%; padding: 10px 10px 14px; text-align: left; color: var(--ink); border-top: 4px solid var(--fa-tone); }
+.fa-tile:hover { border-color: var(--fa-tone); }
+.fa-tile strong { font-size: 16px; }
+.fa-tile small { color: var(--muted); }
+.fa-cpr-banner { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; color: var(--ink); border: 2px solid var(--red); }
+.fa-cpr-banner small { display: block; color: var(--muted); }
+.fa-cpr-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 auto; border-radius: 50%; background: var(--red); color: var(--on-red); }
+.fa-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.fa-card-page { display: grid; gap: 14px; max-width: 860px; }
+.fa-hero { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.fa-hero h1 { font-size: 28px; }
+.fa-hero .btn { margin-top: 10px; }
+.fa-call { border-left: 5px solid var(--red); }
+.fa-call h2, .fa-dont h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.fa-call ul, .fa-dont ul { display: grid; gap: 6px; margin: 10px 0 12px; padding-left: 20px; }
+.fa-steps { display: grid; gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; }
+.fa-steps li { display: flex; gap: 12px; }
+.fa-steps p { margin: 2px 0 0; color: var(--muted); line-height: 1.5; }
+.fa-step-no { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; background: var(--fa-tone, var(--blue)); color: #fff; font-weight: 700; }
+.fa-card-page .card:has(.fa-steps) { --fa-tone: var(--blue); }
+.fa-note { display: flex; gap: 8px; margin: 14px 0 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--blue-soft); }
+.fa-dont { border-left: 5px solid var(--st-black); }
+.fa-dont h2 svg { color: var(--red); }
+.fa-review { max-width: 720px; }
+@media (max-width: 640px) {
+  .fa-hero { grid-template-columns: minmax(0, 1fr); }
+  .fa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fa-tile strong { font-size: 14px; }
+  .fa-alert span { font-size: 13px; }
+}
+
+/* Ritm sayğacı (tam ekran) */
+.cpr { position: fixed; inset: 0; z-index: 2000; display: grid; grid-template-rows: auto 1fr auto; background: var(--bg); color: var(--ink); }
+.cpr-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.cpr-top strong { flex: 1; font-size: 18px; }
+.cpr-main { display: grid; place-items: center; align-content: center; gap: 16px; padding: 16px; }
+.cpr-ring { position: relative; display: grid; place-items: center; width: min(72vw, 320px); aspect-ratio: 1; }
+.cpr-pulse { position: absolute; inset: 0; border-radius: 50%; background: var(--red); opacity: 0.9; transform: scale(0.82); }
+.cpr-pulse.beat { animation: cpr-beat 545ms ease-out; }
+@keyframes cpr-beat { 0% { transform: scale(1); opacity: 1; } 35% { transform: scale(0.8); } 100% { transform: scale(0.82); opacity: 0.9; } }
+.cpr-ring.is-breathe .cpr-pulse { background: var(--blue); animation: cpr-breathe 2s ease-in-out infinite; }
+@keyframes cpr-breathe { 50% { transform: scale(0.95); } }
+.cpr-ring:not(.is-running) .cpr-pulse { background: var(--line-strong); }
+.cpr-center { position: relative; display: grid; justify-items: center; color: #fff; text-align: center; }
+.cpr-center strong { font-size: clamp(40px, 16vw, 88px); line-height: 1; }
+.cpr-ring.is-breathe .cpr-center strong { font-size: clamp(26px, 8vw, 40px); }
+.cpr-center small { font-size: 16px; font-weight: 600; opacity: 0.95; }
+.cpr-time { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 18px; font-weight: 700; color: var(--muted); }
+.cpr-swap { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 999px; background: var(--st-orange); color: #fff; font-weight: 700; text-align: center; }
+.cpr-tips { display: grid; gap: 4px; margin: 0; padding-left: 18px; color: var(--muted); }
+.cpr-controls { display: grid; gap: 10px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface); }
+.cpr-controls .chip { display: inline-flex; align-items: center; gap: 6px; }
+.cpr-controls .row .btn-block { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .cpr-pulse.beat { animation-duration: 1ms; } .cpr-ring.is-breathe .cpr-pulse { animation: none; } }
+
+/* Girişsiz rejim */
+.guest-first-aid { min-height: 100vh; padding: 16px; max-width: 1100px; margin: 0 auto; }
+
+/* İzləmə ekranı və ana səhifə: "Ekipaj gələnə qədər" kartı */
+.fa-inline { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--red); }
+.fa-inline .fa-art { width: 72px; flex: 0 0 auto; }
+.fa-inline small { display: block; color: var(--muted); }
+.fa-search { min-height: 46px; font-size: 16px; }

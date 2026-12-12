@@ -1,0 +1,4463 @@
+# Avtomatik yaradılıb: docs/CONTRACT.md ilə eyni mənbədən. Əl ilə dəyişməyin.
+openapi: 3.0.3
+info:
+  title: RTTTYM API
+  version: 0.22.0
+  description: RTTTYM (təcili tibbi yardım) frontendinin gözlədiyi REST API. Avtomatik yaradılıb — izahlar docs/CONTRACT.md və docs/API.md-dədir.
+servers:
+- url: https://api.example.az/api/v1
+security:
+- bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags:
+      - Sessiya
+      summary: 'Giriş. Dispetçer və müdir: masa (desk) + ID + şifrə → LoginResponse. Admin: 2 addım — əvvəl {otpRequired}, sonra code ilə LoginResponse. Ekipaj: maşın kodu + planşet şifrəsi (admin verir);
+        maşın xətdə deyilsə (təmir, texniki baxış) 403.'
+      description: 'Kim: token tələb etmir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/LoginResponse'
+                - $ref: '#/components/schemas/OtpRequiredResponse'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+      security: []
+  /auth/sima/start:
+    post:
+      tags:
+      - Sessiya
+      summary: SİMA sorğusu yaradır
+      description: 'Kim: token tələb etmir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimaStartRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimaStartResponse'
+      security: []
+  /auth/sima/{requestId}:
+    get:
+      tags:
+      - Sessiya
+      summary: SİMA statusu (1,5 san.-dən bir)
+      description: 'Kim: token tələb etmir'
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimaStatusResponse'
+        '404':
+          $ref: '#/components/responses/E404'
+      security: []
+  /auth/identity/verify:
+    post:
+      tags:
+      - Sessiya
+      summary: FİN + vəsiqə ilə şəxsiyyət təsdiqi
+      description: 'Kim: token tələb etmir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdentityVerifyRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identity'
+        '400':
+          $ref: '#/components/responses/E400'
+      security: []
+  /auth/register:
+    post:
+      tags:
+      - Sessiya
+      summary: Vətəndaş qeydiyyatı
+      description: 'Kim: token tələb etmir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/E400'
+        '409':
+          $ref: '#/components/responses/E409'
+      security: []
+  /auth/otp/request:
+    post:
+      tags:
+      - Sessiya
+      summary: SMS kodu göndər
+      description: 'Kim: token tələb etmir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SentResponse'
+      security: []
+  /auth/otp/verify:
+    post:
+      tags:
+      - Sessiya
+      summary: SMS kodunu yoxla
+      description: 'Kim: token tələb etmir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifiedResponse'
+        '401':
+          $ref: '#/components/responses/E401'
+      security: []
+  /auth/password/reset:
+    post:
+      tags:
+      - Sessiya
+      summary: Şifrəni bərpa et (vətəndaş)
+      description: 'Kim: token tələb etmir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+      security: []
+  /auth/logout:
+    post:
+      tags:
+      - Sessiya
+      summary: Çıxış
+      description: 'Kim: hamı'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+  /auth/password/change:
+    post:
+      tags:
+      - Sessiya
+      summary: Şifrəni dəyiş (ilk girişdə məcburi)
+      description: 'Kim: işçi'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/E400'
+  /admin/staff:
+    get:
+      tags:
+      - Admin
+      summary: İşçilər
+      description: 'Kim: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Staff'
+    post:
+      tags:
+      - Admin
+      summary: İşçi hesabı yarat (xidməti ID + müvəqqəti şifrə)
+      description: 'Kim: admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialsResponse'
+        '400':
+          $ref: '#/components/responses/E400'
+  /admin/staff/{id}:
+    patch:
+      tags:
+      - Admin
+      summary: Ad, telefon, müdir
+      description: 'Kim: admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/staff/{id}/status:
+    post:
+      tags:
+      - Admin
+      summary: Blokla / aktivləşdir
+      description: 'Kim: admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffStatusRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /admin/staff/{id}/reset-password:
+    post:
+      tags:
+      - Admin
+      summary: Şifrəni sıfırla
+      description: 'Kim: admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialsResponse'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/hospitals/{id}:
+    patch:
+      tags:
+      - Admin
+      summary: Təcili qəbul, aktivlik, boş yer
+      description: 'Kim: admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HospitalUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hospital'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/ambulances:
+    post:
+      tags:
+      - Admin
+      summary: Yeni ekipaj
+      description: 'Kim: admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmbulanceCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ambulance'
+        '409':
+          $ref: '#/components/responses/E409'
+  /admin/ambulances/{id}:
+    patch:
+      tags:
+      - Admin
+      summary: Xəttə qaytar / texniki baxış
+      description: 'Kim: admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmbulanceUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ambulance'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/audit:
+    get:
+      tags:
+      - Admin
+      summary: Audit jurnalı (yenidən köhnəyə)
+      description: 'Kim: admin'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEntry'
+  /profile:
+    get:
+      tags:
+      - Tibbi profil və ailə
+      summary: Tibbi profil
+      description: 'Kim: vətəndaş'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+    patch:
+      tags:
+      - Tibbi profil və ailə
+      summary: Profili dəyiş
+      description: 'Kim: vətəndaş'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+  /profile/records:
+    post:
+      tags:
+      - Tibbi profil və ailə
+      summary: Tibbi tarixçəyə qeyd
+      description: 'Kim: xəstəxana sistemi'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+  /family:
+    get:
+      tags:
+      - Tibbi profil və ailə
+      summary: Ailə üzvləri
+      description: 'Kim: vətəndaş'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyMember'
+    post:
+      tags:
+      - Tibbi profil və ailə
+      summary: Ailə üzvünü dəvət et
+      description: 'Kim: vətəndaş'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyInviteRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyMember'
+  /family/{id}/accept:
+    post:
+      tags:
+      - Tibbi profil və ailə
+      summary: Dəvəti qəbul et (demo)
+      description: 'Kim: vətəndaş'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyMember'
+        '404':
+          $ref: '#/components/responses/E404'
+  /family/{id}:
+    patch:
+      tags:
+      - Tibbi profil və ailə
+      summary: Paylaşma ayarları
+      description: 'Kim: vətəndaş'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyMember'
+        '404':
+          $ref: '#/components/responses/E404'
+    delete:
+      tags:
+      - Tibbi profil və ailə
+      summary: Sil
+      description: 'Kim: vətəndaş'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+  /family/links:
+    get:
+      tags:
+      - Tibbi profil və ailə
+      summary: Təcili əlaqəsi olduğum şəxslər
+      description: 'Kim: vətəndaş'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyLink'
+    post:
+      tags:
+      - Tibbi profil və ailə
+      summary: Kodla müraciət
+      description: 'Kim: vətəndaş'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyJoinRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyLink'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /family/links/{id}:
+    delete:
+      tags:
+      - Tibbi profil və ailə
+      summary: Müraciəti sil
+      description: 'Kim: vətəndaş'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+  /hospitals:
+    get:
+      tags:
+      - Resurslar
+      summary: Xəstəxanalar (adminə deaktivlər də)
+      description: 'Kim: hamı'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Hospital'
+  /pharmacies:
+    get:
+      tags:
+      - Resurslar
+      summary: Yaxın apteklər
+      description: 'Kim: vətəndaş'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pharmacy'
+  /ambulances:
+    get:
+      tags:
+      - Resurslar
+      summary: Ekipajlar (işçiyə activeCall ilə)
+      description: 'Kim: hamı'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ambulance'
+  /geo/search:
+    get:
+      tags:
+      - Resurslar
+      summary: 'Ünvan axtarışı: ?q=nizami 45'
+      description: 'Kim: dispetçer, vətəndaş'
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+        example: nizami 45
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Place'
+  /reasons:
+    get:
+      tags:
+      - Çağırış növləri
+      summary: 'Çağırış növləri: vətəndaşa (token olmadan da) aktiv + citizen, dispetçerə aktivlər, müdirə hamısı'
+      description: 'Kim: hamı'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reason'
+    post:
+      tags:
+      - Çağırış növləri
+      summary: 'Yeni növ: ad, Qırmızı / Sadə, vətəndaş tətbiqində'
+      description: 'Kim: müdir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reason'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+  /reasons/{id}:
+    patch:
+      tags:
+      - Çağırış növləri
+      summary: Qırmızı / Sadə, aktiv, vətəndaş tətbiqində, ad
+      description: 'Kim: müdir'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reason'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /calls:
+    get:
+      tags:
+      - Çağırışlar
+      summary: 'Dispetçerə: özününkülər + öz masasının pending-ləri; müdirə: hamısı; ekipaja: yalnız öz maşınına göndərilmiş aktiv çağırışlar + son 24 saatda bağladıqları'
+      description: 'Kim: dispetçer, müdir, ekipaj'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SosCall'
+    post:
+      tags:
+      - Çağırışlar
+      summary: SOS göndər
+      description: 'Kim: vətəndaş'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '400':
+          $ref: '#/components/responses/E400'
+  /calls/mine:
+    get:
+      tags:
+      - Çağırışlar
+      summary: Vətəndaşın çağırışları
+      description: 'Kim: vətəndaş'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SosCall'
+  /calls/phone:
+    post:
+      tags:
+      - Çağırışlar
+      summary: Zəng vərəqəsindən çağırış
+      description: 'Kim: zəng dispetçeri'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneCallCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+  /calls/{id}:
+    patch:
+      tags:
+      - Çağırışlar
+      summary: 'Dispetçer: status, ekipaj, ünvan, dərəcə (Qırmızı / Sadə), imtina, əl ilə bağlama... Ekipaj yalnız status (+ bağlayanda outcome) göndərə bilər və yalnız bu keçidlər: on-way → arrived; arrived
+        → closed (outcome done) və ya hosp-request; hosp-selected → transporting; transporting → closed (outcome hospitalized). Başqa sahə və ya keçid → 409, başqa maşının çağırışı → 403'
+      description: 'Kim: dispetçer (sahibi), ekipaj (öz maşını)'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /calls/{id}/accept:
+    post:
+      tags:
+      - Çağırışlar
+      summary: Qəbul et (pending → accepted)
+      description: 'Kim: tətbiq dispetçeri'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '409':
+          $ref: '#/components/responses/E409'
+  /calls/{id}/cancel:
+    post:
+      tags:
+      - Çağırışlar
+      summary: Ləğv et (yalnız pending / accepted / on-way)
+      description: 'Kim: vətəndaş'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /calls/{id}/transfer:
+    post:
+      tags:
+      - Çağırışlar
+      summary: Başqa dispetçerə ötür
+      description: 'Kim: müdir'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '404':
+          $ref: '#/components/responses/E404'
+  /calls/{id}/notes:
+    post:
+      tags:
+      - Çağırışlar
+      summary: Daxili qeyd
+      description: 'Kim: dispetçer, müdir'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+  /calls/{id}/messages:
+    post:
+      tags:
+      - Çağırışlar
+      summary: Yazışma
+      description: 'Kim: vətəndaş, dispetçer'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '400':
+          $ref: '#/components/responses/E400'
+  /calls/{id}/family-replies:
+    post:
+      tags:
+      - Çağırışlar
+      summary: SOS-a cavab
+      description: 'Kim: ailə üzvü'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyReplyRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosCall'
+        '400':
+          $ref: '#/components/responses/E400'
+  /registry/lookup:
+    post:
+      tags:
+      - Çağırışlar
+      summary: FİN ilə reyestr
+      description: 'Kim: zəng dispetçeri'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistryLookupRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistryPerson'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+  /phone/calls:
+    get:
+      tags:
+      - Telefoniya və komanda
+      summary: Zənglər (dispetçerə özününkülər, müdirə komanda)
+      description: 'Kim: dispetçer, müdir'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PhoneCall'
+    post:
+      tags:
+      - Telefoniya və komanda
+      summary: Geri zəng
+      description: 'Kim: dispetçer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DialRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneCall'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+  /phone/calls/{id}/answer:
+    post:
+      tags:
+      - Telefoniya və komanda
+      summary: Cavab ver
+      description: 'Kim: zəng dispetçeri'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneCall'
+  /phone/calls/{id}/hold:
+    post:
+      tags:
+      - Telefoniya və komanda
+      summary: Gözlət / davam
+      description: 'Kim: dispetçer'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneCall'
+  /phone/calls/{id}/end:
+    post:
+      tags:
+      - Telefoniya və komanda
+      summary: Bitir
+      description: 'Kim: dispetçer'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneCall'
+  /phone/calls/{id}/reject:
+    post:
+      tags:
+      - Telefoniya və komanda
+      summary: Rədd et → başqa hazır dispetçerə
+      description: 'Kim: zəng dispetçeri'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RejectPhoneResponse'
+        '409':
+          $ref: '#/components/responses/E409'
+  /phone/calls/{id}/outcome:
+    post:
+      tags:
+      - Telefoniya və komanda
+      summary: Çağırış yaranmayan zəngin nəticəsi
+      description: 'Kim: dispetçer'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneOutcomeRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneCall'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+  /staff/me/presence:
+    put:
+      tags:
+      - Telefoniya və komanda
+      summary: İş vəziyyəti
+      description: 'Kim: dispetçer, müdir'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresenceRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresenceResponse'
+  /team:
+    get:
+      tags:
+      - Telefoniya və komanda
+      summary: Komanda
+      description: 'Kim: müdir'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeamMember'
+  /team/{id}/desk:
+    put:
+      tags:
+      - Telefoniya və komanda
+      summary: Dispetçerin masası
+      description: 'Kim: müdir'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeskRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMember'
+        '403':
+          $ref: '#/components/responses/E403'
+  /medications:
+    get:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Dərmanlar
+      description: 'Kim: vətəndaş'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Medication'
+    post:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Dərman əlavə et
+      description: 'Kim: vətəndaş'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicationCreateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medication'
+  /medications/{id}:
+    patch:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Dəyiş
+      description: 'Kim: vətəndaş'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicationUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medication'
+        '404':
+          $ref: '#/components/responses/E404'
+    delete:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Sil
+      description: 'Kim: vətəndaş'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+  /intakes:
+    get:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Qəbullar (ən azı son 7 gün)
+      description: 'Kim: vətəndaş'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Intake'
+    put:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Dozanı qeyd et
+      description: 'Kim: vətəndaş'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntakeRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intake'
+  /notifications:
+    get:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Bildirişlər (yenidən köhnəyə)
+      description: 'Kim: hamı'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+  /notifications/read:
+    post:
+      tags:
+      - Dərmanlar və bildirişlər
+      summary: Hamısını oxunmuş et
+      description: 'Kim: hamı'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    E400:
+      description: Yanlış məlumat
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    E401:
+      description: Giriş yoxdur və ya səhvdir
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    E403:
+      description: İcazə yoxdur
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    E404:
+      description: Tapılmadı
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    E409:
+      description: Vəziyyətə uyğun deyil
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    Role:
+      type: string
+      description: Hesabın rolu. Vətəndaş "user"-dir. user — vətəndaş (mobil tətbiq); dispatcher — dispetçer; manager — müdir (baş tibb bacısı); admin — admin; crew — ekipaj planşeti (təcili yardım maşını)
+      enum:
+      - user
+      - dispatcher
+      - manager
+      - admin
+      - crew
+    LoginRole:
+      type: string
+      description: 'Giriş ekranında seçilən rol. "dispatcher" həm dispetçer, həm müdir hesabını qəbul edir. user — vətəndaş; dispatcher — dispetçer və ya müdir; admin — admin; crew — ekipaj (/ekipaj): identifier
+        = maşının kodu, məs. TTY-07'
+      enum:
+      - user
+      - dispatcher
+      - admin
+      - crew
+    LoginDesk:
+      type: string
+      description: 'Dispetçer girişində seçilən masa (/dispetcer: Tətbiq · Zəng · Müdir). Hesabla uyğun gəlməlidir, əks halda 403. app — "Tətbiq" — dispetçerin masası app olmalıdır; phone — "Zəng" — dispetçerin
+        masası phone olmalıdır; manager — "Müdir" — yalnız müdir hesabı'
+      enum:
+      - app
+      - phone
+      - manager
+    Desk:
+      type: string
+      description: Dispetçerin masası (açıq tab). Müdir təyin edir. phone — 103 zəngləri ("Zənglər"); app — mobil tətbiqdən SOS ("Tətbiq")
+      enum:
+      - phone
+      - app
+    Presence:
+      type: string
+      description: İşçinin iş vəziyyəti. ready — hazır; busy — məşğul; break — fasilə; offline — xətdə deyil
+      enum:
+      - ready
+      - busy
+      - break
+      - offline
+    StaffStatus:
+      type: string
+      description: İşçi hesabının vəziyyəti. Hesabı yalnız admin yaradır, müraciət yoxdur. invited — yaradılıb, ilk girişdə şifrəni dəyişməlidir; active — aktiv; blocked — bloklanıb (silinmir)
+      enum:
+      - invited
+      - active
+      - blocked
+    CallStatus:
+      type: string
+      description: Çağırışın iş axını addımı. Bağlanmış çağırışın nəticəsi `outcome`-dadır. pending — Gözləmədə — tətbiqdən gəlib, heç kim qəbul etməyib; accepted — Qəbul edildi — dispetçer götürüb, ekipaj
+        hələ göndərilməyib; on-way — Ekipaj yola salınıb (dispetçer panelində "İcrada"); arrived — Ekipaj yerə çatıb — həkimin planşeti və ya GPS qeyd edir (dispetçer panelində "İcrada"); hosp-request —
+        Həkim hospitalizasiya icazəsi istəyir — dispetçerin təsdiqini gözləyir ("İcazə"); hosp-selected — Dispetçer icazə verib, xəstəxana seçilib ("İcrada"); transporting — Xəstə xəstəxanaya aparılır ("İcrada");
+        closed — Bağlanıb
+      enum:
+      - pending
+      - accepted
+      - on-way
+      - arrived
+      - hosp-request
+      - hosp-selected
+      - transporting
+      - closed
+    CallOutcome:
+      type: string
+      description: Bağlanmış çağırışın nəticəsi (yalnız status = closed). done — Tamamlandı — yerində yardım; hospitalized — Xəstəxanaya təhvil verildi; refused — Xəstə imtina etdi (ekipaj çatmamış); doctor-refused
+        — Həkimə imtina (ekipaj yerində)
+      enum:
+      - done
+      - hospitalized
+      - refused
+      - doctor-refused
+    CallSource:
+      type: string
+      description: Çağırış haradan gəlib. app — mobil tətbiq (SOS); phone — 103 zəngi (dispetçerin vərəqəsi)
+      enum:
+      - app
+      - phone
+    Provider:
+      type: string
+      description: Briqada tipi. government — dövlət; private — özəl
+      enum:
+      - government
+      - private
+    ServiceType:
+      type: string
+      description: 'Xidmət növü. government: ambulance, moto, air, disaster; private: ambulance, doctor, transport. ambulance — Ambulans; moto — Moto-Tibb Briqadası; air — Hava Təcili Tibbi Yardımı; disaster
+        — Fövqəladə Tibbi Briqada; doctor — Evə həkim çağırışı (təcili deyil); transport — Tibbi nəqliyyat (təcili deyil)'
+      enum:
+      - ambulance
+      - moto
+      - air
+      - disaster
+      - doctor
+      - transport
+    Gender:
+      type: string
+      description: Cins. male — kişi; female — qadın
+      enum:
+      - male
+      - female
+    Relation:
+      type: string
+      description: '"Başqası üçün" çağırışda vətəndaşın xəstəyə kim olduğu. relative — qohum; neighbor — qonşu; passerby — yoldan keçən; other — digər'
+      enum:
+      - relative
+      - neighbor
+      - passerby
+      - other
+    PatientType:
+      type: string
+      description: Evə həkim çağırışında xəstə. adult — böyük; child — uşaq
+      enum:
+      - adult
+      - child
+    Specialty:
+      type: string
+      description: Evə həkim ixtisası. therapist — terapevt; pediatrician — pediatr; cardiologist — kardioloq; neurologist — nevroloq; ent — LOR; traumatologist — travmatoloq; auto — klinika seçsin
+      enum:
+      - therapist
+      - pediatrician
+      - cardiologist
+      - neurologist
+      - ent
+      - traumatologist
+      - auto
+    EmergencyStatus:
+      type: string
+      description: Xəstəxananın təcili qəbulu. open — açıq; limited — məhdud; closed — bağlı
+      enum:
+      - open
+      - limited
+      - closed
+    AmbulanceStatus:
+      type: string
+      description: Ekipajın texniki vəziyyəti. available — xətdə; service — texniki baxışda (təklif olunmur)
+      enum:
+      - available
+      - service
+    PhoneDirection:
+      type: string
+      description: Zəngin istiqaməti. in — gələn; out — geri zəng
+      enum:
+      - in
+      - out
+    PhoneState:
+      type: string
+      description: Telefon zənginin vəziyyəti. ringing — çalır; dialing — yığılır; active — danışıq; held — gözləmədə; ended — bitib; missed — buraxılıb (45 san.)
+      enum:
+      - ringing
+      - dialing
+      - active
+      - held
+      - ended
+      - missed
+    PhoneOutcome:
+      type: string
+      description: Çağırış yaranmayan zəngin nəticəsi. info — məlumat; repeat — təkrar zəng (açıq çağırışa bağlanır); false — yalan çağırış; silent — səssiz zəng
+      enum:
+      - info
+      - repeat
+      - 'false'
+      - silent
+    MessageFrom:
+      type: string
+      description: Yazışmada kim yazıb. user — vətəndaş; dispatcher — dispetçer
+      enum:
+      - user
+      - dispatcher
+    NoteRole:
+      type: string
+      description: Daxili qeydi kim yazıb. dispatcher — dispetçer; manager — müdir
+      enum:
+      - dispatcher
+      - manager
+    EventType:
+      type: string
+      description: Çağırışın vaxt xəttindəki hadisə. Status dəyişəndə type = yeni status. created — yarandı; assigned — ekipaj təyin edildi; hosp-denied — dispetçer icazə vermədi; cancelled — vətəndaş ləğv
+        etdi; transfer — başqa dispetçerə ötürüldü; level — dərəcə (Qırmızı / Sadə) təsdiqləndi / dəyişdi; update — digər dəyişiklik (ünvan, məlumat, gözləmə siyahısı)
+      enum:
+      - created
+      - accepted
+      - assigned
+      - on-way
+      - arrived
+      - hosp-request
+      - hosp-denied
+      - hosp-selected
+      - transporting
+      - closed
+      - cancelled
+      - transfer
+      - level
+      - update
+    FamilyStatus:
+      type: string
+      description: Ailə dəvətinin vəziyyəti. pending — dəvət göndərilib; accepted — qəbul edilib
+      enum:
+      - pending
+      - accepted
+    FamilyLinkStatus:
+      type: string
+      description: Başqasının koduna müraciətin vəziyyəti. requested — müraciət göndərilib; accepted — təsdiqlənib
+      enum:
+      - requested
+      - accepted
+    NotificationType:
+      type: string
+      description: Bildirişin növü. sos — çağırış statusu; family — ailə; medication — dərman; message — dispetçerdən mesaj
+      enum:
+      - sos
+      - family
+      - medication
+      - message
+    Meal:
+      type: string
+      description: Dərmanın yeməklə əlaqəsi. before — yeməkdən əvvəl; after — yeməkdən sonra; any — fərqi yoxdur
+      enum:
+      - before
+      - after
+      - any
+    IntakeStatus:
+      type: string
+      description: Dozanın qəbulu. taken — qəbul edildi; skipped — buraxıldı
+      enum:
+      - taken
+      - skipped
+    PlaceKind:
+      type: string
+      description: Ünvan axtarışının nəticə növü. street — küçə (+ ev nömrəsi); place — metro, meydan və s.; district — rayon
+      enum:
+      - street
+      - place
+      - district
+    DistrictId:
+      type: string
+      description: 'Bakı rayonları. '
+      enum:
+      - binagadi
+      - xatai
+      - xazar
+      - qaradag
+      - narimanov
+      - nasimi
+      - nizami
+      - pirallahi
+      - sabunchu
+      - sabail
+      - suraxani
+      - yasamal
+    SymptomId:
+      type: string
+      description: Sabit çağırış növlərinin id-ləri (ilk 18-i vətəndaş tətbiqində, hamısı zəng vərəqəsində). Müdir yeni növ əlavə edəndə server yeni id verir (`rsn-…`), ona görə `symptomId` sahələri Java-da
+        **String**-dir; aktual siyahı `GET /reasons`-dan gəlir ([Reason](#reason)). chest — Sinə ağrısı; breath — Nəfəs darlığı; bleeding — Güclü qanaxma; injury — Travma, yıxılma; infarct — İnfarkt; stroke
+        — İnsult; heartpain — Ürək ağrısı; burn — Yanıq; choking — Boğulma; seizure — Qıcolma; fever — Temperatur; childbirth — Doğuş; pregnancy — Hamiləlik patologiyası; pressure — Arterial təzyiq; car
+        — Avtoqəza; pedestrian — Piyada vurma; co — Dəm qazı; other — Digər; allergy — Allergiya; nosebleed — Burun qanaxması; foreign — Yad cisim; febrile — Febril qıcolma; heatstroke — Gün vurma; animal
+        — Heyvan dişləməsi; insect — Həşərat sancması; snake — İlan sancması; poison — Zəhərlənmə; abdominal — Qarın ağrısı; fracture — Sınıq; headache — Baş ağrısı
+      enum:
+      - chest
+      - breath
+      - bleeding
+      - injury
+      - infarct
+      - stroke
+      - heartpain
+      - burn
+      - choking
+      - seizure
+      - fever
+      - childbirth
+      - pregnancy
+      - pressure
+      - car
+      - pedestrian
+      - co
+      - other
+      - allergy
+      - nosebleed
+      - foreign
+      - febrile
+      - heatstroke
+      - animal
+      - insect
+      - snake
+      - poison
+      - abdominal
+      - fracture
+      - headache
+    VerifyMethod:
+      type: string
+      description: Şəxsiyyət təsdiqi üsulu. sima — SİMA; id — FİN + vəsiqə seriyası
+      enum:
+      - sima
+      - id
+    SimaPurpose:
+      type: string
+      description: SİMA sorğusunun məqsədi. login — giriş; register — qeydiyyat
+      enum:
+      - login
+      - register
+    SimaStatus:
+      type: string
+      description: SİMA sorğusunun vəziyyəti. pending — gözləyir; expired — vaxtı keçdi; rejected — rədd edildi; approved — təsdiqləndi
+      enum:
+      - pending
+      - expired
+      - rejected
+      - approved
+    User:
+      type: object
+      description: Sessiya istifadəçisi (giriş cavabında `user`). Vətəndaşın yaşı, xəstəlikləri və s. burada deyil, `Profile`-dadır. İşçi sahələri (`login`, `desk`...) yalnız işçidə doludur, vətəndaşda
+        yoxdur və ya null-dur.
+      required:
+      - id
+      - role
+      - name
+      - phone
+      properties:
+        id:
+          type: string
+          description: Unikal ID (məs. "u-1", "d-1", "mgr-1", "adm-1")
+        role:
+          $ref: '#/components/schemas/Role'
+          description: 'Rol: hansı panelin açılacağını təyin edir'
+        name:
+          type: string
+          description: Ad və soyad
+        phone:
+          type: string
+          description: Telefon (+994 50 555 12 34)
+        login:
+          type: string
+          nullable: true
+          description: 'Yalnız işçi: xidməti ID (DSP-0103, MDR-0001, ADM-0001)'
+        rank:
+          allOf:
+          - $ref: '#/components/schemas/Role'
+          nullable: true
+          description: 'Yalnız işçi: hazırda role ilə eynidir (köhnə sahə)'
+        desk:
+          allOf:
+          - $ref: '#/components/schemas/Desk'
+          nullable: true
+          description: 'Yalnız dispetçer: masası; müdir və admin üçün null'
+        pendingDesk:
+          allOf:
+          - $ref: '#/components/schemas/Desk'
+          nullable: true
+          description: 'Yalnız dispetçer: müdirin seçdiyi yeni masa, açıq işi bitəndən sonra keçəcək'
+        managerId:
+          type: string
+          nullable: true
+          description: 'Yalnız dispetçer: bağlı olduğu müdirin ID-si'
+        presence:
+          allOf:
+          - $ref: '#/components/schemas/Presence'
+          nullable: true
+          description: Yalnız işçi
+        mustChangePassword:
+          type: boolean
+          description: 'Yalnız işçi: true → tətbiqə buraxılmır, əvvəl şifrəni dəyişməlidir'
+        unitId:
+          type: string
+          nullable: true
+          description: 'Yalnız ekipaj (role = crew): maşının ID-si (TTY-07). Ekipaj yalnız ambulanceId = unitId olan çağırışları görür'
+      example:
+        id: d-2
+        role: dispatcher
+        rank: dispatcher
+        desk: phone
+        pendingDesk: null
+        managerId: mgr-1
+        login: DSP-0117
+        name: Orxan Quliyev
+        phone: +994 12 400 17 31
+        presence: ready
+        mustChangePassword: false
+    Staff:
+      type: object
+      description: Admin panelində işçi (dispetçer, müdir, admin). Şifrə heç vaxt qaytarılmır.
+      required:
+      - id
+      - role
+      - rank
+      - login
+      - name
+      - phone
+      - status
+      - presence
+      - mustChangePassword
+      - lastLoginAt
+      - createdAt
+      properties:
+        id:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+          description: dispatcher | manager | admin
+        rank:
+          $ref: '#/components/schemas/Role'
+          description: role ilə eyni
+        login:
+          type: string
+          description: Xidməti ID; server yaradır
+        name:
+          type: string
+        phone:
+          type: string
+          description: 'İş telefonu: girişdə ikinci addımın kodu bura gedir'
+        status:
+          $ref: '#/components/schemas/StaffStatus'
+        presence:
+          $ref: '#/components/schemas/Presence'
+        desk:
+          allOf:
+          - $ref: '#/components/schemas/Desk'
+          nullable: true
+          description: Dispetçerin masası (admin yalnız görür, müdir dəyişir)
+        pendingDesk:
+          allOf:
+          - $ref: '#/components/schemas/Desk'
+          nullable: true
+        managerId:
+          type: string
+          nullable: true
+          description: Dispetçerin müdiri
+        managerName:
+          type: string
+          nullable: true
+          description: Müdirin adı (server doldurur)
+        mustChangePassword:
+          type: boolean
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      example:
+        id: d-10
+        role: dispatcher
+        rank: dispatcher
+        desk: phone
+        managerId: mgr-1
+        login: DSP-0141
+        name: Gülşən Əlizadə
+        phone: +994 12 400 41 38
+        status: active
+        presence: busy
+        mustChangePassword: false
+        lastLoginAt: '2026-12-10T20:10:09.690Z'
+        createdAt: '2026-08-12T20:40:09.690Z'
+        managerName: Səadət Kərimli
+    TeamStats:
+      type: object
+      description: Dispetçerin bugünkü göstəriciləri (müdir paneli).
+      required:
+      - phoneCalls
+      - talkSeconds
+      - avgAnswerSeconds
+      - openCalls
+      - closedToday
+      properties:
+        phoneCalls:
+          type: integer
+          description: Zəng sayı
+        talkSeconds:
+          type: integer
+          description: Ümumi danışıq, saniyə
+        avgAnswerSeconds:
+          type: integer
+          nullable: true
+          description: Orta cavab vaxtı, saniyə
+        openCalls:
+          type: integer
+          description: Açıq çağırışlar
+        closedToday:
+          type: integer
+          description: Bu gün bağlananlar
+    TeamMember:
+      description: '`GET /team` (müdir): Staff-ın bütün sahələri + `stats`.'
+      allOf:
+      - $ref: '#/components/schemas/Staff'
+      - type: object
+        required:
+        - stats
+        properties:
+          stats:
+            $ref: '#/components/schemas/TeamStats'
+    Verification:
+      type: object
+      description: Şəxsiyyət necə təsdiqlənib.
+      required:
+      - method
+      - at
+      properties:
+        method:
+          $ref: '#/components/schemas/VerifyMethod'
+        at:
+          type: string
+          format: date-time
+    IdCard:
+      type: object
+      description: Şəxsiyyət vəsiqəsi. Yalnız sahibinin öz profilində qaytarılır, dəyişdirilmir.
+      required:
+      - fin
+      - serial
+      properties:
+        fin:
+          type: string
+          description: FİN (7 simvol)
+        serial:
+          type: string
+          description: Seriya (AZE12345678)
+    Prescription:
+      type: object
+      description: Resept sətri.
+      required:
+      - name
+      - dose
+      properties:
+        name:
+          type: string
+        dose:
+          type: string
+        instruction:
+          type: string
+    MedicalRecord:
+      type: object
+      description: Tibbi tarixçə qeydi (xəstəxana əlavə edir, vətəndaş yox).
+      required:
+      - id
+      - title
+      - date
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        date:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+          description: dd.MM.yyyy
+        note:
+          type: string
+        doctor:
+          type: string
+        specialty:
+          type: string
+        hospital:
+          type: string
+        prescription:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prescription'
+    Profile:
+      type: object
+      description: Vətəndaşın tibbi profili ("tibbi kart"). Şəxsiyyəti təsdiqlənibsə `name`, `birthDate`, `idPhoto`, `verified`, `idCard` reyestrdən gəlir — vətəndaş dəyişə bilməz. `age` həmişə serverin
+        `birthDate`-dən hesabladığı sahədir.
+      required:
+      - userId
+      - name
+      - age
+      - birthDate
+      - verified
+      - phone
+      - shareLocation
+      - shareMedical
+      - records
+      properties:
+        userId:
+          type: string
+          description: User.id
+        name:
+          type: string
+          description: reyestrdən
+        age:
+          type: integer
+          nullable: true
+          description: 'Yalnız oxunur: server birthDate-dən hesablayır'
+        birthDate:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+          nullable: true
+          description: dd.MM.yyyy. Təsdiqlənmiş hesabda reyestrdən; yoxsa vətəndaş "Profili hazırlayaq"da və profildə daxil edir
+        verified:
+          allOf:
+          - $ref: '#/components/schemas/Verification'
+          nullable: true
+        idCard:
+          allOf:
+          - $ref: '#/components/schemas/IdCard'
+          nullable: true
+        idPhoto:
+          type: string
+          nullable: true
+          description: Sənəd şəkli (URL). Dispetçerə çağırışda `photo` kimi gedir
+        photo:
+          type: string
+          nullable: true
+          description: Vətəndaşın öz şəkli (URL), istəyə bağlı
+        phone:
+          type: string
+        blood:
+          type: string
+          description: 'Qan qrupu: "0(I) Rh+", "A(II) Rh−", ... (8 dəyər)'
+        allergies:
+          type: string
+          description: Sərbəst mətn
+        conditions:
+          type: string
+          description: Xroniki xəstəliklər, sərbəst mətn
+        permanentMedications:
+          type: string
+          description: Daimi dərmanlar, sərbəst mətn
+        notes:
+          type: string
+          description: Əlavə tibbi qeyd
+        shareLocation:
+          type: boolean
+          description: SOS-da məkan paylaşılsın
+        shareMedical:
+          type: boolean
+          description: SOS-da tibbi məlumat paylaşılsın
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicalRecord'
+      example:
+        userId: u-1
+        name: Nigar Həsənova
+        birthDate: 14.03.1995
+        verified:
+          method: id
+          at: '2026-09-01T10:00:00Z'
+        idCard:
+          fin: 5ZK8H2P
+          serial: AZE12345678
+        idPhoto: https://files.example.az/photo/123.jpg
+        photo: null
+        blood: A(II) Rh+
+        allergies: Penisillin
+        permanentMedications: Metformin 500 mg, gündə 2 dəfə
+        conditions: Miqren
+        notes: Lateksə həssaslığım var. Hər axşam maqnezium qəbul edirəm.
+        phone: +994 50 555 12 34
+        shareLocation: true
+        shareMedical: true
+        records:
+        - id: r1
+          title: Miqren müayinəsi
+          date: 12.09.2026
+          note: Planlı nəzarət. 3 aydan sonra təkrar müayinə.
+          doctor: Dr. Leyla Məmmədova
+          specialty: Nevroloq
+          hospital: Mərkəzi Klinika
+          prescription:
+          - name: Sumatriptan
+            dose: 50 mg
+            instruction: Ağrı başlayanda 1 tablet
+          - name: Maqnezium
+            dose: 1 kapsul
+            instruction: Gündə 1 dəfə, axşam
+        - id: r2
+          title: Qan analizi
+          date: 18.08.2026
+          note: Nəticələr normaldır.
+          doctor: Dr. Kamran Əliyev
+          specialty: Terapevt
+          hospital: Kliniki Tibbi Mərkəz
+          prescription: []
+        age: 31
+    FamilyMember:
+      type: object
+      description: Vətəndaşın dəvət etdiyi ailə üzvü (SOS-da ona bildiriş gedir).
+      required:
+      - id
+      - name
+      - relation
+      - phone
+      - status
+      - shareLocation
+      - shareMedical
+      - inviteCode
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        relation:
+          type: string
+          description: 'Sərbəst mətn: "Qardaş", "Ana"'
+        phone:
+          type: string
+        status:
+          $ref: '#/components/schemas/FamilyStatus'
+        shareLocation:
+          type: boolean
+        shareMedical:
+          type: boolean
+        inviteCode:
+          type: string
+          description: TTY-1234 (server yaradır)
+      example:
+        id: f-2
+        name: Günel Əliyeva
+        relation: Rəfiqə
+        phone: +994 70 318 90 02
+        status: pending
+        shareLocation: true
+        shareMedical: false
+        inviteCode: TTY-9034
+    GeoPoint:
+      type: object
+      description: Xəritə nöqtəsi (WGS84).
+      required:
+      - lat
+      - lng
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        label:
+          type: string
+          nullable: true
+    HospitalPoint:
+      type: object
+      description: Xəstəxananın yeri.
+      required:
+      - short
+      - lat
+      - lng
+      properties:
+        short:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+    FamilyEvent:
+      type: object
+      description: Yaxının çağırışında qısa hadisə.
+      required:
+      - type
+      - at
+      properties:
+        type:
+          $ref: '#/components/schemas/EventType'
+        at:
+          type: string
+          format: date-time
+    FamilyCall:
+      type: object
+      description: Yaxının aktiv çağırışı (tibbi məlumatsız).
+      required:
+      - id
+      - symptom
+      - status
+      - outcome
+      - cancelled
+      - ambulanceId
+      - hospital
+      - createdAt
+      - updatedAt
+      - events
+      - patient
+      - unit
+      - hospitalPoint
+      properties:
+        id:
+          type: string
+        symptom:
+          type: string
+        status:
+          $ref: '#/components/schemas/CallStatus'
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/CallOutcome'
+          nullable: true
+        cancelled:
+          type: boolean
+        ambulanceId:
+          type: string
+          nullable: true
+        hospital:
+          type: string
+          nullable: true
+          description: Xəstəxananın qısa adı
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyEvent'
+        patient:
+          $ref: '#/components/schemas/GeoPoint'
+          description: Xəstənin yeri
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/GeoPoint'
+          nullable: true
+          description: Ekipajın canlı yeri
+        hospitalPoint:
+          allOf:
+          - $ref: '#/components/schemas/HospitalPoint'
+          nullable: true
+    FamilyLink:
+      type: object
+      description: Mənim təcili əlaqəsi olduğum şəxs (onun kodu ilə müraciət etmişəm).
+      required:
+      - id
+      - code
+      - name
+      - relation
+      - status
+      - at
+      - call
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+          description: TTY-5512
+        name:
+          type: string
+        relation:
+          type: string
+        status:
+          $ref: '#/components/schemas/FamilyLinkStatus'
+        at:
+          type: string
+          format: date-time
+        call:
+          allOf:
+          - $ref: '#/components/schemas/FamilyCall'
+          nullable: true
+          description: Yalnız təsdiqlənibsə və aktiv çağırışı varsa
+    Hospital:
+      type: object
+      description: Xəstəxana. `active = false` olan yalnız adminə qaytarılır.
+      required:
+      - id
+      - type
+      - name
+      - short
+      - address
+      - emergency
+      - freeBeds
+      - active
+      - lat
+      - lng
+      properties:
+        id:
+          type: string
+        type:
+          $ref: '#/components/schemas/Provider'
+          description: government | private
+        name:
+          type: string
+        short:
+          type: string
+          description: Qısa ad
+        address:
+          type: string
+        distance:
+          type: number
+          nullable: true
+          description: km, istifadəçiyə məsafə
+        eta:
+          type: integer
+          nullable: true
+          description: dəqiqə
+        emergency:
+          $ref: '#/components/schemas/EmergencyStatus'
+        freeBeds:
+          type: integer
+          nullable: true
+          description: Boş yer sayı (admin yeniləyir)
+        active:
+          type: boolean
+        lat:
+          type: number
+        lng:
+          type: number
+      example:
+        active: true
+        freeBeds: 7
+        id: gov-2
+        type: government
+        name: Mərkəzi Şəhər Xəstəxanası №1
+        short: Şəhər Xəstəxanası №1
+        distance: 3.4
+        eta: 11
+        address: Nərimanov küçəsi 76
+        emergency: open
+        lat: 40.36758
+        lng: 49.8806
+    Reason:
+      type: object
+      description: 'Çağırış növü (səbəb). Müdir (həkim) idarə edir: yeni növ əlavə edir, "Qırmızı" və ya "Sadə" seçir, lazımsızı söndürür. Dərəcə yalnız bu ikisidir — bal / prioritet yoxdur. Server triajı
+        bu kataloqla hesablayır: `redFlag = true` (və ya qeyddə təhlükə sözü) → çağırış qırmızı gəlir. Dəyişiklik `reasons` kanalı ilə bütün masalara gedir və audit jurnalına yazılır.'
+      required:
+      - id
+      - label
+      - icon
+      - redFlag
+      - active
+      - builtIn
+      - citizen
+      - updatedAt
+      - updatedBy
+      properties:
+        id:
+          type: string
+          description: Sabit növlərdə SymptomId (məs. "choking"), müdirin əlavə etdiyində server verir ("rsn-…")
+        label:
+          type: string
+          description: Ad (Azərbaycanca; sabit növlərdə tərcümə açarıdır)
+        icon:
+          type: string
+          description: İkon adı (frontend)
+        redFlag:
+          type: boolean
+          description: 'true → "Qırmızı": dispetçerdə qırmızı bayraq, təsdiqə qədər səs siqnalı'
+        active:
+          type: boolean
+          description: false → zəng vərəqəsində görünmür (köhnə çağırışlarda adı qalır). "other" həmişə true
+        builtIn:
+          type: boolean
+          description: Sabit siyahıdandır (adı dəyişmir)
+        citizen:
+          type: boolean
+          description: Vətəndaş tətbiqinin SOS ekranında görünür (müdir seçir; "other" həmişə true)
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Son dəyişiklik (sabit növdə dəyişilməyibsə null)
+        updatedBy:
+          type: string
+          nullable: true
+          description: Dəyişən müdirin adı
+      example:
+        id: headache
+        label: Baş ağrısı
+        icon: brain
+        redFlag: true
+        active: true
+        builtIn: true
+        citizen: false
+        updatedAt: '2026-12-10T20:40:13.724Z'
+        updatedBy: Səadət Kərimli
+    OpeningHours:
+      type: object
+      description: İş saatları.
+      required:
+      - open
+      - close
+      properties:
+        open:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 08:00
+        close:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 08:00
+    Pharmacy:
+      type: object
+      description: Aptek (vətəndaşın yaxınlığında).
+      required:
+      - id
+      - name
+      - address
+      - distance
+      - eta
+      - hours
+      - lat
+      - lng
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        distance:
+          type: number
+          description: km
+        eta:
+          type: integer
+          description: dəqiqə
+        hours:
+          allOf:
+          - $ref: '#/components/schemas/OpeningHours'
+          nullable: true
+          description: null → 24 saat
+        lat:
+          type: number
+        lng:
+          type: number
+      example:
+        id: ph-5
+        name: Yaşıl Aptek
+        address: Əhməd Rəcəbli küçəsi 3
+        distance: 2.3
+        eta: 8
+        hours:
+          open: 09:00
+          close: '20:00'
+        lat: 40.37352
+        lng: 49.8468
+    ActiveCall:
+      type: object
+      description: Ekipajın hazırkı çağırışı (boş / dolu üçün).
+      required:
+      - id
+      - protocol
+      - status
+      properties:
+        id:
+          type: string
+        protocol:
+          type: string
+        status:
+          $ref: '#/components/schemas/CallStatus'
+    Ambulance:
+      type: object
+      description: Ekipaj (ambulans, moto, helikopter, səyyar həkim...).
+      required:
+      - id
+      - provider
+      - service
+      - type
+      - crew
+      - status
+      - lat
+      - lng
+      properties:
+        id:
+          type: string
+          description: Kod (TTY-07)
+        provider:
+          $ref: '#/components/schemas/Provider'
+        service:
+          $ref: '#/components/schemas/ServiceType'
+        type:
+          type: string
+          description: 'Briqada: "Reanimasiya (ALS)"'
+        crew:
+          type: string
+          description: 'Tərkib: "2 paramedik, 1 həkim"'
+        phone:
+          type: string
+          nullable: true
+          description: Ekipajın birbaşa telefonu
+        status:
+          $ref: '#/components/schemas/AmbulanceStatus'
+        lat:
+          type: number
+          description: Canlı GPS
+        lng:
+          type: number
+        activeCall:
+          allOf:
+          - $ref: '#/components/schemas/ActiveCall'
+          nullable: true
+          description: 'Yalnız işçi panelinə: null → boş'
+      example:
+        id: TTY-22
+        service: ambulance
+        phone: +994 12 555 25 35
+        type: Xətti briqada (BLS)
+        crew: 1 feldşer, 1 tibb bacısı, sürücü
+        provider: government
+        status: available
+        lat: 40.36758
+        lng: 49.891
+        activeCall:
+          id: ph-0412
+          protocol: '260070306'
+          status: hosp-selected
+    Address:
+      type: object
+      description: Strukturlu ünvan (zəng vərəqəsi, ünvan düzəlişi, "Başqası üçün").
+      required:
+      - districtId
+      - street
+      properties:
+        districtId:
+          allOf:
+          - $ref: '#/components/schemas/DistrictId'
+          nullable: true
+        street:
+          type: string
+          description: Küçə (ev nömrəsi olmadan da ola bilər)
+        building:
+          type: string
+          description: Bina
+        block:
+          type: string
+          description: Korpus
+        floor:
+          type: string
+          description: Mərtəbə
+        apt:
+          type: string
+          description: Mənzil
+        landmark:
+          type: string
+          description: Oriyentir
+    ForOther:
+      type: object
+      description: '"Başqası üçün" çağırış.'
+      required:
+      - relation
+      properties:
+        relation:
+          $ref: '#/components/schemas/Relation'
+        addressNote:
+          type: string
+          nullable: true
+          description: 'Çağıranın ünvan qeydi: mənzil, mərtəbə, giriş və ya dəqiq ünvan bilinmirsə bildiyi (maks. 300)'
+    WaitingCrew:
+      type: object
+      description: '"Ekipaj gözləyir" siyahısı.'
+      required:
+      - at
+      - by
+      properties:
+        at:
+          type: string
+          format: date-time
+        by:
+          type: string
+          description: Dispetçerin adı
+    Refusal:
+      type: object
+      description: İmtina vərəqəsi (dispetçer doldurur).
+      required:
+      - byName
+      - at
+      - dispatcher
+      properties:
+        byName:
+          type: string
+          description: Çağırışı ləğv edən şəxs
+        byPhone:
+          type: string
+        note:
+          type: string
+        at:
+          type: string
+          format: date-time
+        dispatcher:
+          type: string
+    ManualClose:
+      type: object
+      description: Dispetçerin əl ilə bağlaması (həkimin planşeti işləmirsə).
+      required:
+      - reason
+      - by
+      - at
+      properties:
+        reason:
+          type: string
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+    CallNote:
+      type: object
+      description: Daxili qeyd (dispetçer ↔ müdir, vətəndaş görmür).
+      required:
+      - id
+      - by
+      - role
+      - text
+      - at
+      properties:
+        id:
+          type: string
+        by:
+          type: string
+        role:
+          $ref: '#/components/schemas/NoteRole'
+        text:
+          type: string
+        at:
+          type: string
+          format: date-time
+    CallEvent:
+      type: object
+      description: Vaxt xəttinin bir sətri. `text` Azərbaycanca şablondur, `{unit}` kimi yerlər `params`-dan doldurulur.
+      required:
+      - id
+      - type
+      - at
+      - actor
+      - text
+      properties:
+        id:
+          type: string
+        type:
+          $ref: '#/components/schemas/EventType'
+        at:
+          type: string
+          format: date-time
+        actor:
+          type: string
+          description: Kim etdi (ad və ya ekipaj kodu)
+        text:
+          type: string
+          description: 'Şablon: "{unit} yola salındı"'
+        params:
+          type: object
+          additionalProperties: true
+          nullable: true
+          description: '{"unit": "TTY-07"}'
+    Voice:
+      type: object
+      description: Səs qeydi.
+      required:
+      - url
+      - seconds
+      properties:
+        url:
+          type: string
+          nullable: true
+          description: Fayl URL-i (əvvəlcə yüklənir)
+        seconds:
+          type: integer
+    CallMessage:
+      type: object
+      description: Vətəndaş ↔ dispetçer yazışması.
+      required:
+      - id
+      - from
+      - text
+      - at
+      properties:
+        id:
+          type: string
+        from:
+          $ref: '#/components/schemas/MessageFrom'
+        text:
+          type: string
+        voice:
+          allOf:
+          - $ref: '#/components/schemas/Voice'
+          nullable: true
+        at:
+          type: string
+          format: date-time
+    FamilyReply:
+      type: object
+      description: Ailə üzvünün SOS-a cavabı.
+      required:
+      - memberId
+      - name
+      - reply
+      - at
+      properties:
+        memberId:
+          type: string
+        name:
+          type: string
+        reply:
+          type: string
+          description: '"Zəng edirəm" | "Yoldayam" | "103-ə bildirdim"'
+        at:
+          type: string
+          format: date-time
+    DoctorRequest:
+      type: object
+      description: Evə həkim çağırışı (yalnız service = doctor).
+      required:
+      - patientType
+      - specialty
+      properties:
+        patientType:
+          $ref: '#/components/schemas/PatientType'
+        specialty:
+          $ref: '#/components/schemas/Specialty'
+    MedicalRecordSummary:
+      type: object
+      description: Çağırışa gedən qısa tibbi tarixçə.
+      required:
+      - title
+      - date
+      properties:
+        title:
+          type: string
+        date:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+        doctor:
+          type: string
+        hospital:
+          type: string
+    MedicalShare:
+      type: object
+      description: SOS-da paylaşılan tibbi məlumat (profildən; shareMedical = false → null).
+      properties:
+        blood:
+          type: string
+        allergies:
+          type: string
+        conditions:
+          type: string
+        permanentMedications:
+          type: string
+        notes:
+          type: string
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/MedicalRecordSummary'
+    SosCall:
+      type: object
+      description: Çağırış — həm tətbiqdən SOS, həm 103 zəngindən yaranan. Ən böyük class-dır.
+      required:
+      - id
+      - protocol
+      - source
+      - status
+      - outcome
+      - cancelled
+      - createdAt
+      - userId
+      - dispatcherId
+      - dispatcherName
+      - name
+      - age
+      - phone
+      - symptomId
+      - symptom
+      - redFlag
+      - suggestedRedFlag
+      - levelConfirmed
+      - triageFlags
+      - reason
+      - summary
+      - condition
+      - location
+      - lat
+      - lng
+      - provider
+      - service
+      - doctor
+      - hospitalId
+      - ambulanceId
+      - eta
+      - duplicate
+      - note
+      - voice
+      - medical
+      - events
+      - messages
+      - notes
+      - familyReplies
+      properties:
+        id:
+          type: string
+          description: sos-… (tətbiq) və ya ph-… (zəng)
+        protocol:
+          type: string
+          description: Protokol nömrəsi; server ardıcıl verir
+        source:
+          $ref: '#/components/schemas/CallSource'
+        status:
+          $ref: '#/components/schemas/CallStatus'
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/CallOutcome'
+          nullable: true
+          description: Yalnız status = closed
+        cancelled:
+          type: boolean
+          description: true → vətəndaş ləğv edib
+        createdAt:
+          type: string
+          format: date-time
+        userId:
+          type: string
+          nullable: true
+          description: Vətəndaşın ID-si (zəng çağırışında null)
+        dispatcherId:
+          type: string
+          nullable: true
+          description: Sahibi; pending-də null
+        dispatcherName:
+          type: string
+          nullable: true
+        name:
+          type: string
+          description: Xəstənin adı ("Naməlum şəxs" ola bilər)
+        age:
+          type: integer
+          nullable: true
+        gender:
+          allOf:
+          - $ref: '#/components/schemas/Gender'
+          nullable: true
+        birthDate:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+          nullable: true
+          description: Reyestrdən (zəng)
+        fin:
+          type: string
+          nullable: true
+          description: Reyestrdən (zəng)
+        photo:
+          type: string
+          nullable: true
+          description: Vətəndaşın sənəd şəkli (öz SOS-unda)
+        phone:
+          type: string
+          description: Əlaqə nömrəsi
+        callerName:
+          type: string
+          nullable: true
+          description: Çağıran şəxs (zəng və "Başqası üçün")
+        callerPhone:
+          type: string
+          nullable: true
+        callerExtra:
+          type: string
+          nullable: true
+          description: Əlavə nömrə
+        forOther:
+          allOf:
+          - $ref: '#/components/schemas/ForOther'
+          nullable: true
+          description: '"Başqası üçün" çağırış'
+        symptomId:
+          type: string
+          description: '[Reason](#reason) id-si (sabitlər: SymptomId)'
+        symptom:
+          type: string
+          description: Şikayətin adı
+        redFlag:
+          type: boolean
+          description: 'Dərəcə: true — Qırmızı, false — Sadə (dispetçerin son qərarı). Bal / prioritet yoxdur'
+        suggestedRedFlag:
+          type: boolean
+          description: Triajın təklifi (dəyişmir)
+        levelConfirmed:
+          type: boolean
+          description: Dispetçer dərəcəni təsdiqləyib və ya dəyişib
+        triageFlags:
+          type: array
+          items:
+            type: string
+          description: Qırmızı bayrağın səbəbi
+        reason:
+          type: string
+          description: Triajın izahı
+        summary:
+          type: string
+          description: Dispetçerə qısa təklif
+        condition:
+          type: string
+          description: Xroniki xəstəlik və ya "Paylaşılmır"
+        location:
+          type: string
+          description: Ünvan mətni
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        address:
+          allOf:
+          - $ref: '#/components/schemas/Address'
+          nullable: true
+          description: Strukturlu ünvan
+        provider:
+          $ref: '#/components/schemas/Provider'
+        service:
+          $ref: '#/components/schemas/ServiceType'
+        doctor:
+          allOf:
+          - $ref: '#/components/schemas/DoctorRequest'
+          nullable: true
+        hospitalId:
+          type: string
+          nullable: true
+          description: 'Dövlət təcili yardımı: null, həkim icazə istəyəndə dispetçer seçir (hosp-selected). Özəl xidmət: vətəndaşın seçdiyi klinika'
+        ambulanceId:
+          type: string
+          nullable: true
+        eta:
+          type: integer
+          nullable: true
+          description: dəqiqə
+        waitingCrew:
+          allOf:
+          - $ref: '#/components/schemas/WaitingCrew'
+          nullable: true
+        refusal:
+          allOf:
+          - $ref: '#/components/schemas/Refusal'
+          nullable: true
+        manualClose:
+          allOf:
+          - $ref: '#/components/schemas/ManualClose'
+          nullable: true
+        duplicate:
+          type: boolean
+          description: Təkrar çağırış ola bilər
+        note:
+          type: string
+          description: Vətəndaşın / zəngin qeydi
+        voice:
+          allOf:
+          - $ref: '#/components/schemas/Voice'
+          nullable: true
+        medical:
+          allOf:
+          - $ref: '#/components/schemas/MedicalShare'
+          nullable: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallEvent'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallMessage'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallNote'
+        familyReplies:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyReply'
+      example:
+        id: ph-212747e3
+        protocol: '260070420'
+        source: phone
+        userId: null
+        createdAt: '2026-12-10T20:40:12.747Z'
+        status: accepted
+        outcome: null
+        dispatcherId: d-2
+        dispatcherName: Orxan Quliyev
+        cancelled: false
+        name: Soyad Ad Ata
+        photo: null
+        phone: +994 50 111 22 33
+        age: 60
+        symptomId: chest
+        symptom: Sinə ağrısı
+        redFlag: true
+        suggestedRedFlag: true
+        levelConfirmed: false
+        triageFlags:
+        - symptom
+        reason: Sinə ağrısı · nümunə triaj qaydası
+        summary: 'Ambulans: Sinə ağrısı.'
+        condition: Telefonla
+        medical: null
+        location: Xətai rayonu, Nobel prospekti, bina 15, korpus 2, mərtəbə 3, mənzil 41
+        lat: 40.36362
+        lng: 49.8858
+        provider: government
+        service: ambulance
+        doctor: null
+        hospitalId: null
+        ambulanceId: TTY-02
+        eta: 3
+        duplicate: false
+        note: x
+        voice: null
+        events:
+        - id: e-mxi0tvwr4o4v
+          type: created
+          at: '2026-12-10T20:40:12.747Z'
+          actor: Orxan Quliyev
+          text: Zəng qəbul edildi, çağırış yaradıldı
+          params: null
+        messages: []
+        familyReplies: []
+        notes: []
+        address:
+          districtId: xatai
+          street: Nobel prospekti
+          building: '15'
+          block: '2'
+          floor: '3'
+          apt: '41'
+          landmark: aptek
+        birthDate: null
+        callerPhone: +994 50 111 22 33
+        callerExtra: ''
+        callerName: Qızı
+        gender: male
+        fin: null
+    RegisteredCaller:
+      type: object
+      description: Zəng edən nömrə tətbiqdə qeydiyyatlıdırsa.
+      required:
+      - name
+      - age
+      - gender
+      - finMasked
+      - verified
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+          nullable: true
+        gender:
+          allOf:
+          - $ref: '#/components/schemas/Gender'
+          nullable: true
+        finMasked:
+          type: string
+          nullable: true
+          description: 5Z•••2P
+        blood:
+          type: string
+        allergies:
+          type: string
+        conditions:
+          type: string
+        verified:
+          type: boolean
+    RepeatInfo:
+      type: object
+      description: Bu nömrənin açıq çağırışı (təkrar zəng).
+      required:
+      - count
+      - protocol
+      - callId
+      - status
+      properties:
+        count:
+          type: integer
+        protocol:
+          type: string
+        callId:
+          type: string
+        status:
+          $ref: '#/components/schemas/CallStatus'
+    CallHistoryItem:
+      type: object
+      description: Nömrənin son 30 gündəki çağırışı.
+      required:
+      - callId
+      - protocol
+      - createdAt
+      - symptom
+      - status
+      - outcome
+      - cancelled
+      properties:
+        callId:
+          type: string
+        protocol:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        symptom:
+          type: string
+        status:
+          $ref: '#/components/schemas/CallStatus'
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/CallOutcome'
+          nullable: true
+        cancelled:
+          type: boolean
+    PhoneCall:
+      type: object
+      description: 103 telefon zəngi (zəng paneli, zəng yazıları).
+      required:
+      - id
+      - number
+      - direction
+      - state
+      - dispatcherId
+      - at
+      - answeredAt
+      - endedAt
+      - waitSeconds
+      - seconds
+      - callId
+      - recording
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        direction:
+          $ref: '#/components/schemas/PhoneDirection'
+        state:
+          $ref: '#/components/schemas/PhoneState'
+        dispatcherId:
+          type: string
+          nullable: true
+        at:
+          type: string
+          format: date-time
+        answeredAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        waitSeconds:
+          type: integer
+        seconds:
+          type: integer
+          description: Danışıq müddəti
+        callId:
+          type: string
+          nullable: true
+          description: Zəngdən yaranan çağırış
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/PhoneOutcome'
+          nullable: true
+          description: Çağırış yaranmayıbsa
+        recording:
+          type: boolean
+        registered:
+          allOf:
+          - $ref: '#/components/schemas/RegisteredCaller'
+          nullable: true
+        repeat:
+          allOf:
+          - $ref: '#/components/schemas/RepeatInfo'
+          nullable: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallHistoryItem'
+        rejectedBy:
+          type: array
+          items:
+            type: string
+          description: Rədd edən dispetçerlərin ID-ləri
+      example:
+        id: pc-app-1
+        number: +994 50 880 59 51
+        direction: out
+        state: ended
+        dispatcherId: d-1
+        at: '2026-12-10T20:23:09.694Z'
+        answeredAt: '2026-12-10T20:23:15.694Z'
+        endedAt: '2026-12-10T20:24:13.694Z'
+        waitSeconds: 0
+        seconds: 64
+        callId: sos-415
+        outcome: null
+        recording: true
+    Place:
+      type: object
+      description: Ünvan axtarışının nəticəsi.
+      required:
+      - id
+      - kind
+      - label
+      - districtId
+      - district
+      - lat
+      - lng
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PlaceKind'
+        label:
+          type: string
+          description: Göstərilən mətn
+        street:
+          type: string
+          nullable: true
+        building:
+          type: string
+          nullable: true
+        districtId:
+          allOf:
+          - $ref: '#/components/schemas/DistrictId'
+          nullable: true
+        district:
+          type: string
+          nullable: true
+          description: Rayonun adı
+        lat:
+          type: number
+        lng:
+          type: number
+      example:
+        id: street-elesger-qayibov-kucesi-45
+        kind: street
+        label: Ələsgər Qayıbov küçəsi 45
+        street: Ələsgər Qayıbov küçəsi
+        building: '45'
+        districtId: nizami
+        district: Nizami
+        lat: 40.40608
+        lng: 49.9168
+    RegistryPerson:
+      type: object
+      description: FİN ilə reyestr sorğusunun cavabı.
+      required:
+      - fin
+      - name
+      - surname
+      - birthDate
+      - age
+      - gender
+      properties:
+        fin:
+          type: string
+        name:
+          type: string
+        surname:
+          type: string
+        patronymic:
+          type: string
+        birthDate:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+        age:
+          type: integer
+        gender:
+          $ref: '#/components/schemas/Gender'
+        address:
+          type: string
+          description: Qeydiyyat ünvanı
+      example:
+        fin: 3KD72PA
+        name: Tamara
+        surname: Orlova
+        patronymic: İvanovna
+        birthDate: 06.02.1942
+        gender: female
+        address: Xətai rayonu, Nobel prospekti 15
+        age: 84
+    Medication:
+      type: object
+      description: Dərman və qəbul cədvəli.
+      required:
+      - id
+      - name
+      - dose
+      - times
+      - meal
+      - days
+      - start
+      - end
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        dose:
+          type: string
+          description: '"500 mg"'
+        times:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{2}:\d{2}$
+            example: 08:00
+          description: 1–6 saat
+        amounts:
+          type: object
+          additionalProperties:
+            type: number
+          description: Bir qəbulda neçə ədəd, saata görə; yazılmayan saat = 1
+        meal:
+          $ref: '#/components/schemas/Meal'
+        days:
+          type: array
+          items:
+            type: integer
+          description: 0 = bazar … 6 = şənbə
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+          nullable: true
+          description: null → davamlı
+      example:
+        id: med-3
+        name: Metformin
+        dose: 500 mg
+        times:
+        - 09:00
+        - '21:00'
+        amounts:
+          09:00: 2
+        meal: before
+        days:
+        - 0
+        - 1
+        start: '2026-10-12'
+        end: null
+    Intake:
+      type: object
+      description: Bir dozanın qəbulu.
+      required:
+      - id
+      - medId
+      - date
+      - time
+      - status
+      properties:
+        id:
+          type: string
+        medId:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 08:00
+        status:
+          $ref: '#/components/schemas/IntakeStatus'
+      example:
+        id: in-seed-100
+        medId: med-3
+        date: '2026-12-07'
+        time: '21:00'
+        status: skipped
+    Notification:
+      type: object
+      description: Bildiriş. `title` və `body` Azərbaycanca şablondur, `params` ilə doldurulur.
+      required:
+      - id
+      - userId
+      - type
+      - title
+      - body
+      - at
+      - read
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        title:
+          type: string
+        body:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+          nullable: true
+        at:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+      example:
+        id: n-seed-77
+        userId: u-1
+        type: medication
+        title: Müalicə bitir
+        body: Sabah {name} müalicəsinin son günüdür. Həkim uzadıbsa, Dərmanlar bölməsindən müddəti uzadın.
+        params:
+          name: Amoksisillin
+        at: '2026-12-10T19:10:09.691Z'
+        read: false
+    AuditEntry:
+      type: object
+      description: Admin jurnalı (dəyişdirilmir, silinmir).
+      required:
+      - id
+      - at
+      - actor
+      - action
+      - target
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        actor:
+          type: string
+        action:
+          type: string
+        target:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+          nullable: true
+      example:
+        id: au-mxi0twjfrixm
+        at: '2026-12-10T20:40:13.563Z'
+        actor: Səadət Kərimli
+        action: Yeni çağırış növü
+        target: Suda boğulma (qırmızı, vətəndaş tətbiqində)
+    ApiError:
+      type: object
+      description: Bütün xəta cavabları (4xx, 5xx). `message` istifadəçiyə olduğu kimi göstərilir.
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          description: Azərbaycanca mətn
+        code:
+          type: string
+          nullable: true
+          description: Maşın kodu (istəyə bağlı)
+    LoginResponse:
+      type: object
+      description: Uğurlu giriş.
+      required:
+      - token
+      - user
+      properties:
+        token:
+          type: string
+          description: Bearer token
+        user:
+          $ref: '#/components/schemas/User'
+      example:
+        token: demo-token-u-1
+        user:
+          id: u-1
+          role: user
+          name: Nigar Həsənova
+          phone: +994 50 555 12 34
+    OtpRequiredResponse:
+      type: object
+      description: 'Admin girişinin birinci addımı: kod iş telefonuna göndərildi. Dispetçer və müdirdə bu addım yoxdur.'
+      required:
+      - otpRequired
+      - phone
+      properties:
+        otpRequired:
+          type: boolean
+          description: həmişə true
+        phone:
+          type: string
+          description: Maskalanmış telefon
+      example:
+        otpRequired: true
+        phone: +••• •• ••• 00 01
+    SimaStartResponse:
+      type: object
+      required:
+      - requestId
+      - qr
+      - deepLink
+      - expiresIn
+      properties:
+        requestId:
+          type: string
+        qr:
+          type: string
+          description: QR kodun mətni
+        deepLink:
+          type: string
+          description: Telefonda SİMA-nı açır
+        expiresIn:
+          type: integer
+          description: saniyə
+      example:
+        requestId: sima-mxi0tv5zzfph
+        qr: https://sima.az/auth?request=sima-mxi0tv5zzfph
+        deepLink: sima://auth?request=sima-mxi0tv5zzfph
+        expiresIn: 120
+    Identity:
+      type: object
+      description: Reyestrdən/SİMA-dan gələn şəxsiyyət (qeydiyyat üçün).
+      required:
+      - token
+      - method
+      - name
+      - birthDate
+      - age
+      - gender
+      - finMasked
+      - photo
+      properties:
+        token:
+          type: string
+          description: Qısa ömürlü identityToken (≈10 dəq)
+        method:
+          $ref: '#/components/schemas/VerifyMethod'
+        name:
+          type: string
+        birthDate:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+        age:
+          type: integer
+        gender:
+          allOf:
+          - $ref: '#/components/schemas/Gender'
+          nullable: true
+        finMasked:
+          type: string
+        photo:
+          type: string
+          nullable: true
+          description: Sənəd şəkli URL
+        phone:
+          type: string
+          nullable: true
+          description: SİMA-dakı telefon
+      example:
+        token: idv-mxi0tv1jm6oe
+        method: id
+        name: Nigar Həsənova
+        birthDate: 14.03.1995
+        gender: female
+        age: 31
+        finMasked: 5Z•••2P
+        photo: https://files.example.az/photo/123.jpg
+    SimaStatusResponse:
+      type: object
+      description: 'SİMA sorğusunun vəziyyəti. approved olanda: hesab var → token + user; hesab yoxdur → registered: false + identity; qeydiyyat → identity.'
+      required:
+      - status
+      properties:
+        status:
+          $ref: '#/components/schemas/SimaStatus'
+        token:
+          type: string
+          nullable: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          nullable: true
+        registered:
+          type: boolean
+          nullable: true
+        identity:
+          allOf:
+          - $ref: '#/components/schemas/Identity'
+          nullable: true
+    CredentialsResponse:
+      type: object
+      description: İşçi hesabı yaradılanda və ya şifrə sıfırlananda. Şifrə yalnız bu cavabda bir dəfə qaytarılır.
+      required:
+      - member
+      - tempPassword
+      properties:
+        member:
+          $ref: '#/components/schemas/Staff'
+        tempPassword:
+          type: string
+          description: Müvəqqəti şifrə
+      example:
+        member:
+          id: d-mxi0txnksmkj
+          role: dispatcher
+          rank: dispatcher
+          desk: phone
+          managerId: mgr-1
+          login: DSP-0150
+          name: Test Test
+          phone: +994 50 000 00 00
+          status: invited
+          presence: offline
+          mustChangePassword: true
+          lastLoginAt: null
+          createdAt: '2026-12-10T20:40:15.008Z'
+          managerName: Səadət Kərimli
+        tempPassword: Tmp-7929
+    OkResponse:
+      type: object
+      required:
+      - ok
+      properties:
+        ok:
+          type: boolean
+          description: 'true'
+    SentResponse:
+      type: object
+      required:
+      - sent
+      properties:
+        sent:
+          type: boolean
+          description: 'true'
+    VerifiedResponse:
+      type: object
+      required:
+      - verified
+      properties:
+        verified:
+          type: boolean
+          description: 'true'
+    PresenceResponse:
+      type: object
+      required:
+      - presence
+      properties:
+        presence:
+          $ref: '#/components/schemas/Presence'
+    RejectPhoneResponse:
+      type: object
+      required:
+      - phoneCall
+      - forwardedTo
+      properties:
+        phoneCall:
+          $ref: '#/components/schemas/PhoneCall'
+        forwardedTo:
+          type: string
+          description: Zəngin keçdiyi dispetçerin adı
+    LoginRequest:
+      type: object
+      description: 'Vətəndaş (/): telefon + şifrə. Dispetçer və müdir (/dispetcer): masa + xidməti ID + şifrə. Admin (/admin): xidməti ID + şifrə, ikinci dəfə eyni sorğu `code` ilə.'
+      required:
+      - identifier
+      - password
+      - role
+      properties:
+        identifier:
+          type: string
+          description: Telefon (vətəndaş) və ya xidməti ID (işçi)
+        password:
+          type: string
+        role:
+          $ref: '#/components/schemas/LoginRole'
+        desk:
+          allOf:
+          - $ref: '#/components/schemas/LoginDesk'
+          nullable: true
+          description: 'role = dispatcher olanda məcburi: hesabın masası ilə uyğun gəlməsə 403, yoxdursa 400'
+        code:
+          type: string
+          nullable: true
+          description: 'Yalnız admin: 6 rəqəmli kod (ikinci addım)'
+      example:
+        identifier: DSP-0117
+        password: ••••••
+        role: dispatcher
+        desk: phone
+    SimaStartRequest:
+      type: object
+      required:
+      - purpose
+      properties:
+        purpose:
+          $ref: '#/components/schemas/SimaPurpose'
+    IdentityVerifyRequest:
+      type: object
+      required:
+      - method
+      - fin
+      properties:
+        method:
+          $ref: '#/components/schemas/VerifyMethod'
+        fin:
+          type: string
+        serial:
+          type: string
+          nullable: true
+          description: method = id olanda məcburi
+    RegisterRequest:
+      type: object
+      description: Telefon əvvəlcə OTP ilə təsdiqlənir.
+      required:
+      - identityToken
+      - phone
+      - password
+      properties:
+        identityToken:
+          type: string
+          description: Identity.token
+        phone:
+          type: string
+        password:
+          type: string
+    OtpRequest:
+      type: object
+      required:
+      - phone
+      properties:
+        phone:
+          type: string
+    OtpVerifyRequest:
+      type: object
+      required:
+      - phone
+      - code
+      properties:
+        phone:
+          type: string
+        code:
+          type: string
+          description: 6 rəqəm
+    PasswordResetRequest:
+      type: object
+      required:
+      - phone
+      - code
+      - password
+      properties:
+        phone:
+          type: string
+        code:
+          type: string
+        password:
+          type: string
+    PasswordChangeRequest:
+      type: object
+      description: İşçinin ilk girişi və şifrə dəyişməsi.
+      required:
+      - current
+      - next
+      properties:
+        current:
+          type: string
+        next:
+          type: string
+    StaffCreateRequest:
+      type: object
+      description: Admin işçi hesabı yaradır. Xidməti ID və müvəqqəti şifrəni server yaradır; dispetçer "phone" masasından başlayır.
+      required:
+      - name
+      - phone
+      - role
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+          description: dispatcher | manager
+        managerId:
+          type: string
+          nullable: true
+          description: Dispetçer üçün
+      example:
+        name: Səbinə Əhmədova
+        phone: +994 12 400 01 24
+        role: dispatcher
+        managerId: mgr-1
+    StaffUpdateRequest:
+      type: object
+      description: Masa (desk) burada dəyişmir — onu müdir dəyişir.
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        managerId:
+          type: string
+          nullable: true
+    StaffStatusRequest:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          $ref: '#/components/schemas/StaffStatus'
+          description: active | blocked
+    HospitalUpdateRequest:
+      type: object
+      properties:
+        emergency:
+          $ref: '#/components/schemas/EmergencyStatus'
+        active:
+          type: boolean
+        freeBeds:
+          type: integer
+          description: 0–999
+    AmbulanceCreateRequest:
+      type: object
+      required:
+      - id
+      - provider
+      - service
+      - type
+      - crew
+      properties:
+        id:
+          type: string
+          description: Kod; eyni kod varsa 409
+        provider:
+          $ref: '#/components/schemas/Provider'
+        service:
+          $ref: '#/components/schemas/ServiceType'
+        type:
+          type: string
+        crew:
+          type: string
+    AmbulanceUpdateRequest:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          $ref: '#/components/schemas/AmbulanceStatus'
+    ProfileUpdateRequest:
+      type: object
+      description: Yalnız dəyişən sahələr. `age` göndərilmir (server hesablayır). Şəxsiyyəti təsdiqlənmiş hesabda reyestr sahələrini (name, birthDate, idPhoto, verified, idCard) server nəzərə almamalıdır.
+      properties:
+        birthDate:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+          nullable: true
+          description: dd.MM.yyyy — yalnız təsdiqlənməmiş hesabda; gələcək tarix və ya 120 yaşdan çox → 400
+        phone:
+          type: string
+        photo:
+          type: string
+          nullable: true
+        blood:
+          type: string
+        allergies:
+          type: string
+        conditions:
+          type: string
+        permanentMedications:
+          type: string
+        notes:
+          type: string
+        shareLocation:
+          type: boolean
+        shareMedical:
+          type: boolean
+    RecordCreateRequest:
+      type: object
+      description: Yalnız xəstəxana sistemi göndərir.
+      required:
+      - title
+      - date
+      properties:
+        title:
+          type: string
+        date:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+        doctor:
+          type: string
+        hospital:
+          type: string
+        note:
+          type: string
+    FamilyInviteRequest:
+      type: object
+      required:
+      - name
+      - relation
+      - phone
+      properties:
+        name:
+          type: string
+        relation:
+          type: string
+        phone:
+          type: string
+    FamilyUpdateRequest:
+      type: object
+      properties:
+        shareLocation:
+          type: boolean
+        shareMedical:
+          type: boolean
+    FamilyJoinRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          description: TTY-1234
+    CallLocation:
+      type: object
+      description: '`POST /calls`-da məkan.'
+      required:
+      - label
+      - lat
+      - lng
+      properties:
+        label:
+          type: string
+          description: Ünvan mətni
+        lat:
+          type: number
+        lng:
+          type: number
+        address:
+          allOf:
+          - $ref: '#/components/schemas/Address'
+          nullable: true
+          description: '"Başqası üçün"da başqa ünvan seçiləndə'
+    ForOtherRequest:
+      type: object
+      description: '"Başqası üçün": xəstə haqqında.'
+      required:
+      - relation
+      properties:
+        name:
+          type: string
+          nullable: true
+          description: Bilinmirsə boş → "Naməlum şəxs"
+        age:
+          type: integer
+          nullable: true
+        gender:
+          allOf:
+          - $ref: '#/components/schemas/Gender'
+          nullable: true
+        relation:
+          $ref: '#/components/schemas/Relation'
+        addressNote:
+          type: string
+          nullable: true
+          description: 'İstəyə bağlı: mənzil, mərtəbə, giriş və ya bildiyi ünvan (maks. 300)'
+    CallCreateRequest:
+      type: object
+      description: 'Vətəndaş SOS göndərir. Server: id, protocol, triaj, ən yaxın ekipaj, tibbi məlumat (profildən).'
+      required:
+      - symptomId
+      - provider
+      - service
+      - shareMedical
+      - location
+      properties:
+        symptomId:
+          type: string
+          description: '[Reason](#reason) id-si (sabitlər: SymptomId)'
+        provider:
+          $ref: '#/components/schemas/Provider'
+        service:
+          $ref: '#/components/schemas/ServiceType'
+        hospitalId:
+          type: string
+          nullable: true
+          description: Yalnız özəl xidmətdə (klinika). Dövlət təcili yardımında server nəzərə almır
+        doctor:
+          allOf:
+          - $ref: '#/components/schemas/DoctorRequest'
+          nullable: true
+          description: service = doctor
+        note:
+          type: string
+        voice:
+          allOf:
+          - $ref: '#/components/schemas/Voice'
+          nullable: true
+        shareMedical:
+          type: boolean
+        location:
+          allOf:
+          - $ref: '#/components/schemas/CallLocation'
+          nullable: true
+          description: null → məkan paylaşılmır
+        forOther:
+          allOf:
+          - $ref: '#/components/schemas/ForOtherRequest'
+          nullable: true
+          description: null → özü üçün
+      example:
+        symptomId: chest
+        provider: government
+        service: ambulance
+        hospitalId: null
+        doctor: null
+        note: Nəfəs almaqda çətinlik var
+        voice: null
+        shareMedical: true
+        location:
+          label: Nərimanov, Atatürk prospekti 20
+          lat: 40.4093
+          lng: 49.8671
+          address: null
+        forOther: null
+    PatientInput:
+      type: object
+      description: Zəng vərəqəsində xəstə.
+      properties:
+        fin:
+          type: string
+        name:
+          type: string
+        surname:
+          type: string
+        patronymic:
+          type: string
+        age:
+          type: integer
+          nullable: true
+        gender:
+          allOf:
+          - $ref: '#/components/schemas/Gender'
+          nullable: true
+        birthDate:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+          nullable: true
+    CallerInput:
+      type: object
+      description: Zəng vərəqəsində çağıran.
+      required:
+      - phone
+      properties:
+        phone:
+          type: string
+        extraPhone:
+          type: string
+        name:
+          type: string
+    PhoneCallCreateRequest:
+      type: object
+      description: Zəng dispetçeri vərəqəni doldurur. Server ünvanı geokodlayır, triajı hesablayır, zəngə callId yazır.
+      required:
+      - address
+      - symptomId
+      - patient
+      - caller
+      - provider
+      properties:
+        phoneCallId:
+          type: string
+          nullable: true
+          description: Cavab verilən zəng
+        address:
+          $ref: '#/components/schemas/Address'
+          description: districtId və street məcburi
+        symptomId:
+          type: string
+          description: '[Reason](#reason) id-si (sabitlər: SymptomId)'
+        note:
+          type: string
+        patient:
+          $ref: '#/components/schemas/PatientInput'
+        caller:
+          $ref: '#/components/schemas/CallerInput'
+        provider:
+          $ref: '#/components/schemas/Provider'
+      example:
+        phoneCallId: pc-12
+        address:
+          districtId: xatai
+          street: Nobel prospekti
+          building: '15'
+          block: '2'
+          floor: '3'
+          apt: '41'
+          landmark: Aptekin yanı
+        symptomId: pressure
+        note: Təzyiq 180/110
+        patient:
+          fin: 3KD72PA
+          name: Tamara
+          surname: Orlova
+          patronymic: İvanovna
+          age: 84
+          gender: female
+          birthDate: 06.02.1942
+        caller:
+          phone: +994 50 222 33 44
+          extraPhone: ''
+          name: Qızı
+        provider: government
+    LocationPatch:
+      type: object
+      description: 'Ünvan dəyişikliyi: koordinat və/və ya strukturlu ünvan.'
+      properties:
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        label:
+          type: string
+          nullable: true
+        address:
+          allOf:
+          - $ref: '#/components/schemas/Address'
+          nullable: true
+          description: Köhnəsi ilə birləşdirilir
+    DetailsPatch:
+      type: object
+      description: Xəstə / çağıran məlumatının düzəlişi.
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+          nullable: true
+        gender:
+          allOf:
+          - $ref: '#/components/schemas/Gender'
+          nullable: true
+        birthDate:
+          type: string
+          pattern: ^\d{2}\.\d{2}\.\d{4}$
+          example: 14.03.1995
+          nullable: true
+        callerName:
+          type: string
+        callerPhone:
+          type: string
+    RefusalInput:
+      type: object
+      required:
+      - byName
+      properties:
+        byName:
+          type: string
+        byPhone:
+          type: string
+        note:
+          type: string
+    CallUpdateRequest:
+      type: object
+      description: Dispetçerin dəyişikliyi. Yalnız göndərilən sahələr dəyişir; server hər dəyişikliyi `events`-ə yazır.
+      properties:
+        status:
+          $ref: '#/components/schemas/CallStatus'
+          description: Keçid qaydalarına bax
+        outcome:
+          $ref: '#/components/schemas/CallOutcome'
+          description: status = closed üçün
+        refusal:
+          $ref: '#/components/schemas/RefusalInput'
+          description: outcome = refused | doctor-refused üçün məcburi
+        manualReason:
+          type: string
+          description: Dispetçer closed + done/hospitalized göndərirsə məcburi (əl ilə bağlama)
+        hospitalId:
+          type: string
+          description: status = hosp-selected üçün məcburi
+        ambulanceId:
+          type: string
+        provider:
+          $ref: '#/components/schemas/Provider'
+        service:
+          $ref: '#/components/schemas/ServiceType'
+        redFlag:
+          type: boolean
+          description: 'Dərəcəni dəyiş: true — Qırmızı, false — Sadə'
+        levelReason:
+          type: string
+          description: redFlag dəyişəndə məcburi (yoxsa 400)
+        confirmLevel:
+          type: boolean
+          description: Təklif olunan dərəcəni təsdiqlə
+        location:
+          $ref: '#/components/schemas/LocationPatch'
+        details:
+          $ref: '#/components/schemas/DetailsPatch'
+        waitCrew:
+          type: boolean
+          description: '"Ekipaj gözləyir" siyahısına əlavə et / çıxar'
+      example:
+        status: closed
+        outcome: done
+        manualReason: Həkim ratsiya ilə bildirdi
+    TransferRequest:
+      type: object
+      required:
+      - to
+      properties:
+        to:
+          type: string
+          description: Dispetçerin ID-si
+    RegistryLookupRequest:
+      type: object
+      required:
+      - fin
+      properties:
+        fin:
+          type: string
+          description: 7 simvol
+    NoteCreateRequest:
+      type: object
+      required:
+      - text
+      properties:
+        text:
+          type: string
+    MessageCreateRequest:
+      type: object
+      description: Mətn və ya səs (səs əvvəlcə yüklənir).
+      properties:
+        text:
+          type: string
+        voice:
+          allOf:
+          - $ref: '#/components/schemas/Voice'
+          nullable: true
+    FamilyReplyRequest:
+      type: object
+      required:
+      - memberId
+      - reply
+      properties:
+        memberId:
+          type: string
+        reply:
+          type: string
+    HoldRequest:
+      type: object
+      required:
+      - held
+      properties:
+        held:
+          type: boolean
+    DialRequest:
+      type: object
+      description: Geri zəng.
+      required:
+      - number
+      properties:
+        number:
+          type: string
+        callId:
+          type: string
+          nullable: true
+          description: Yoxdursa server nömrənin açıq çağırışına bağlayır
+    PhoneOutcomeRequest:
+      type: object
+      required:
+      - outcome
+      properties:
+        outcome:
+          $ref: '#/components/schemas/PhoneOutcome'
+        callId:
+          type: string
+          nullable: true
+          description: outcome = repeat üçün məcburi
+    PresenceRequest:
+      type: object
+      required:
+      - presence
+      properties:
+        presence:
+          $ref: '#/components/schemas/Presence'
+          description: ready | busy | break
+    ReasonCreateRequest:
+      type: object
+      description: Yeni çağırış növü (müdir). Eyni ad (böyük-kiçik hərf fərqi nəzərə alınmır) → 409.
+      required:
+      - label
+      - redFlag
+      properties:
+        label:
+          type: string
+          description: 2–60 simvol
+        redFlag:
+          type: boolean
+          description: Qırmızı / Sadə
+        citizen:
+          type: boolean
+          description: Vətəndaş tətbiqində göstər (verilməsə false; müdir ekranında default true)
+      example:
+        label: Suda boğulma
+        redFlag: true
+        citizen: true
+    ReasonUpdateRequest:
+      type: object
+      description: Dəyişən sahələr. Sabit növün adı dəyişmir (400), "other" söndürülmür və vətəndaş tətbiqindən çıxarılmır (400).
+      properties:
+        label:
+          type: string
+          description: Yalnız müdirin əlavə etdiyi növdə
+        redFlag:
+          type: boolean
+        active:
+          type: boolean
+        citizen:
+          type: boolean
+          description: Vətəndaş tətbiqində göstər
+      example:
+        redFlag: true
+        citizen: false
+    DeskRequest:
+      type: object
+      required:
+      - desk
+      properties:
+        desk:
+          $ref: '#/components/schemas/Desk'
+    MedicationCreateRequest:
+      type: object
+      required:
+      - name
+      - dose
+      - times
+      - meal
+      - days
+      - start
+      properties:
+        name:
+          type: string
+        dose:
+          type: string
+        times:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{2}:\d{2}$
+            example: 08:00
+        amounts:
+          type: object
+          additionalProperties:
+            type: number
+        meal:
+          $ref: '#/components/schemas/Meal'
+        days:
+          type: array
+          items:
+            type: integer
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+          nullable: true
+      example:
+        name: Metformin
+        dose: 500 mg
+        times:
+        - 09:00
+        - '21:00'
+        amounts:
+          09:00: 2
+        meal: before
+        days:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        start: '2026-11-26'
+        end: null
+    MedicationUpdateRequest:
+      type: object
+      description: Dəyişən sahələr (məs. müddəti uzatmaq).
+      properties:
+        name:
+          type: string
+        dose:
+          type: string
+        times:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{2}:\d{2}$
+            example: 08:00
+        amounts:
+          type: object
+          additionalProperties:
+            type: number
+        meal:
+          $ref: '#/components/schemas/Meal'
+        days:
+          type: array
+          items:
+            type: integer
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+          nullable: true
+    IntakeRequest:
+      type: object
+      description: Eyni medId + date + time üçün əvvəlkini əvəz edir.
+      required:
+      - medId
+      - date
+      - time
+      - status
+      properties:
+        medId:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 08:00
+        status:
+          $ref: '#/components/schemas/IntakeStatus'

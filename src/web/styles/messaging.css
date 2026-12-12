@@ -1,0 +1,10 @@
+/* Mesajlaşma komponentləri (izləmə ekranında dispetçerlə yazışma, səs qeydi, SOS axtarışı). */
+.chat-search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-alt); color: var(--muted); }
+.chat-search:focus-within { border-color: var(--blue); }
+.chat-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); }
+.attachment { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.voice-wave { display: inline-block; width: 72px; height: 14px; background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px); opacity: 0.7; border-radius: 2px; }
+.recording-bar { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-weight: 600; }
+.recording-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: blink 1s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .recording-bar i { animation: none; } }

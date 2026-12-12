@@ -1,0 +1,97 @@
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.med-summary { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; }
+.adherence { display: flex; align-items: center; gap: 16px; }
+.ring { display: grid; place-items: center; width: 92px; height: 92px; flex: 0 0 auto; border-radius: 50%; }
+.ring .num { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--surface); font-size: 22px; }
+.next-dose { display: grid; gap: 2px; align-content: center; }
+.next-dose .num { font-size: 34px; line-height: 1.1; }
+
+.today-list { display: grid; gap: 10px; }
+.today-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; flex-wrap: wrap; }
+.today-item strong, .today-item small { display: block; }
+.today-time { font-size: 22px; min-width: 64px; }
+.today-item.taken { border-color: var(--green); }
+
+.week-card { display: grid; gap: 14px; padding: 16px; }
+.week-scroll { overflow-x: auto; }
+.week-table { width: 100%; border-collapse: collapse; min-width: 520px; }
+.week-table th, .week-table td { padding: 8px 4px; text-align: center; border-bottom: 1px solid var(--line); }
+.week-table tbody tr:last-child th, .week-table tbody tr:last-child td { border-bottom: 0; }
+.week-table thead th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.week-table thead th small { display: block; font-size: 12px; color: var(--muted-soft); }
+.week-table th[scope='row'], .week-table thead th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); min-width: 150px; }
+.week-table th[scope='row'] small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.cell { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; }
+.cell-taken { background: var(--green); color: #fff; }
+.cell-skipped { background: var(--amber-soft); color: var(--amber); }
+.cell-missed { background: var(--red-soft); color: var(--red); }
+.cell-pending { border: 2px dashed var(--line-strong); color: var(--muted); }
+.cell-off { background: transparent; }
+.cell-off::after { content: ''; width: 6px; height: 2px; background: var(--line-strong); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend .cell { width: 22px; height: 22px; border-radius: 7px; }
+@media (max-width: 899px) {
+  .med-summary { grid-template-columns: minmax(0, 1fr); }
+  .today-time { min-width: 0; }
+}
+.week-card { grid-template-columns: minmax(0, 1fr); }
+.week-scroll { min-width: 0; position: relative; }
+@media (max-width: 640px) {
+  .today-item .grow { min-width: calc(100% - 90px); }
+  .today-item > .row { width: 100%; }
+  .today-item > .row .btn { flex: 1; }
+  .week-table th[scope='row'], .week-table thead th:first-child { min-width: 124px; }
+}
+
+/* Gündə bir neçə qəbul, müalicə müddəti */
+.cell-partial { background: var(--green-soft); color: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
+.cell-count { font-size: 11px; font-weight: 700; line-height: 1; }
+.week-table th[scope='row'] .course-line { color: var(--muted-soft); font-size: 12px; }
+.course-chip { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 700; }
+.course-ending { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border: 2px solid var(--amber); background: var(--amber-soft); }
+.course-ending > svg { color: var(--amber); flex: 0 0 auto; }
+.course-ending strong, .course-ending small { display: block; }
+.finished-list { display: grid; gap: 10px; }
+.finished-item { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; opacity: 0.9; }
+.finished-item strong, .finished-item small { display: block; }
+.finished-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; border-radius: 12px; background: var(--surface-alt); color: var(--muted); }
+.count-chips .chip { min-width: 46px; justify-content: center; }
+.time-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.time-slot { display: grid; justify-items: center; gap: 6px; }
+.time-slot small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.date-range { margin-top: 10px; }
+.date-range input { width: 100%; }
+@media (max-width: 640px) {
+  .time-slot .time-stepper { padding: 8px 10px; }
+  .time-slot .time-digits { min-width: 44px; font-size: 28px; }
+  .course-ending .row { width: 100%; }
+  .course-ending .row .btn { flex: 1; }
+}
+.today-item .course-chip { display: inline-block; width: auto; }
+@media (max-width: 640px) {
+  .finished-item .grow { min-width: calc(100% - 60px); }
+  .finished-item > .row { width: 100%; }
+  .finished-item > .row .btn { flex: 1; }
+}
+.amount-stepper { display: flex; align-items: center; gap: 6px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); }
+.amount-stepper button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--blue-soft); color: var(--blue); cursor: pointer; }
+.amount-stepper button:disabled { opacity: 0.4; cursor: default; }
+.amount-stepper output { min-width: 62px; text-align: center; font-weight: 700; font-size: 14px; }
+.remove-question { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+
+/* Telefonda "Son 7 gün": cədvəl yerinə dərman kartları (sola çəkmədən hər şey görünür). */
+.week-cards { display: none; }
+@media (max-width: 640px) {
+  .week-scroll { display: none; }
+  .week-cards { display: grid; gap: 10px; }
+  .week-med { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+  .week-med-head { display: flex; align-items: flex-start; gap: 10px; }
+  .week-med-head .grow { display: grid; gap: 2px; min-width: 0; }
+  .week-med-head small { color: var(--muted); font-size: 13px; }
+  .week-med-head .course-line { color: var(--muted-soft); font-size: 12px; }
+  .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .week-strip li { display: grid; justify-items: center; gap: 3px; }
+  .week-strip small { font-size: 11px; color: var(--muted); line-height: 1; }
+  .week-strip .cell { width: 32px; height: 32px; }
+}

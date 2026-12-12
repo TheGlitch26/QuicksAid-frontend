@@ -1,0 +1,10 @@
+.leaflet-map { position: relative; z-index: 0; min-height: 420px; border-radius: var(--radius-lg); border: 1px solid var(--line); overflow: hidden; background: var(--map-bg); }
+/* Marker fonu Leaflet-in default ağ kvadratını göstərməsin */
+.leaflet-pin { background: none; border: 0; }
+.leaflet-pin .map-pin { position: relative; left: auto; top: auto; margin: 0; }
+/* Qaranlıq rejimdə xəritə plitələri tündləşdirilir */
+:root[data-theme='dark'] .leaflet-map .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
+.leaflet-map .leaflet-control-attribution { font-size: 11px; }
+:root[data-theme='dark'] .leaflet-map .leaflet-control-attribution, :root[data-theme='dark'] .leaflet-map .leaflet-bar a { background: var(--surface); color: var(--muted); }
+
+.map-route-line { stroke: var(--red); stroke-dasharray: 8 6; stroke-linecap: round; fill: none; }

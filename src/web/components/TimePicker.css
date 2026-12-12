@@ -1,0 +1,8 @@
+/* Saat seçimi: mavi zəmin, ağ rəqəmlər və oxlar. Tünd rejimdə --accent və --on-accent özü uyğunlaşır. */
+.time-stepper { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 18px; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-sm, none); }
+.time-col { display: grid; justify-items: center; gap: 4px; }
+.time-arrow { display: grid; place-items: center; width: 44px; height: 30px; border: 0; border-radius: 10px; background: color-mix(in srgb, currentColor 16%, transparent); color: inherit; cursor: pointer; }
+.time-arrow:hover { background: color-mix(in srgb, currentColor 28%, transparent); }
+.time-arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.time-digits { min-width: 56px; text-align: center; font-size: 34px; font-weight: 700; line-height: 1.1; }
+.time-colon { font-size: 30px; font-weight: 700; line-height: 1; }

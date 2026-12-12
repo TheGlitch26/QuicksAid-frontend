@@ -1,0 +1,66 @@
+/* Admin paneli dispetçer konsolunun düzülüşünü (dispatch-bar, dispatch-kpis) istifadə edir — bax: Dispatcher.css */
+.admin { min-height: 100vh; min-height: calc(100 * var(--vh)); background: var(--bg); }
+.admin-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 20px 40px; max-width: 1280px; margin: 0 auto; }
+
+.staff-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.staff-toolbar .tabs { flex: 1 1 380px; }
+
+.staff-list, .resource-list { display: grid; gap: 8px; }
+.staff-row { display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.staff-row.is-blocked { background: var(--surface-alt); }
+.staff-row.is-blocked .staff-main strong { color: var(--muted); }
+.staff-main, .staff-meta { display: grid; gap: 2px; min-width: 0; }
+.staff-main small, .staff-meta small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.staff-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.danger-hover:hover:not(:disabled) { color: var(--red); border-color: var(--red); }
+
+
+.credentials { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.credentials div { padding: 12px; border-radius: var(--radius-md); background: var(--surface-alt); border: 1px solid var(--line); }
+.credentials dt { font-size: 13px; color: var(--muted); }
+.credentials dd { font-size: 24px; user-select: all; }
+.notice-box { display: flex; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--amber-soft); color: var(--amber); font-size: 14px; }
+.notice-box svg { flex: 0 0 auto; margin-top: 2px; }
+
+.resource-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.resource-row.is-off { background: var(--surface-alt); }
+.resource-row.is-off strong { color: var(--muted); }
+.resource-row .grow strong, .resource-row .grow small { display: block; }
+.resource-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 10px; background: var(--blue-soft); color: var(--blue); }
+.resource-icon.private { background: var(--surface-alt); color: var(--ink); }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper .icon-btn { width: 34px; height: 34px; }
+.stepper .num { min-width: 28px; text-align: center; font-size: 18px; }
+.resource-toggle { gap: 8px; min-width: 96px; }
+
+.audit-list { display: grid; }
+.audit-list li { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.audit-list li:first-child { border-top: 0; }
+.audit-list time { min-width: 128px; color: var(--muted); font-size: 14px; }
+.audit-list strong, .audit-list small { display: block; }
+
+@media (max-width: 1100px) {
+  .staff-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .staff-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 899px) {
+  .admin-main { padding: 12px 12px 32px; }
+  .staff-row { grid-template-columns: auto minmax(0, 1fr); }
+  .staff-meta { grid-column: 2; }
+  .staff-actions .btn { flex: 1 1 auto; }
+  .search-box { width: 100%; min-width: 0; }
+  .credentials { grid-template-columns: minmax(0, 1fr); }
+  .audit-list li { flex-direction: column; gap: 2px; }
+  .resource-row .grow { flex-basis: 100%; }
+}
+.admin-bar .dispatch-tabs { max-width: 640px; }
+
+/* Komandalar */
+.team-members { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.team-members li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--surface-alt); border: 1px solid var(--line); flex-wrap: wrap; }
+.team-members .select { min-width: 190px; }
+.resource-beds { display: grid; gap: 2px; width: 88px; }
+.resource-beds .input { min-height: 36px; padding: 4px 8px; }
+
+/* Masa admində yalnız görünür (müdir seçir) */
+.desk-readonly { flex: 0 0 auto; }

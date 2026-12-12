@@ -1,0 +1,37 @@
+/* Aktiv çağırış izləmə: desktop-da xəritə solda, vərəq sağda; mobil-də xəritə yuxarıda, vərəq altda sürüşür. */
+.track-page { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: 100%; min-height: 0; }
+.track-map { position: relative; min-height: 0; }
+.track-map .demo-map, .track-map .leaflet-map { height: 100%; min-height: 0; border-radius: 0; }
+.track-eta { position: absolute; top: 16px; left: 50%; z-index: 500; display: grid; justify-items: center; padding: 12px 22px; transform: translateX(-50%); border-radius: 20px; background: var(--red); color: var(--on-red); box-shadow: 0 10px 28px color-mix(in srgb, var(--red) 35%, transparent); }
+.track-eta .num { font-size: 42px; font-weight: 700; line-height: 1; }
+.track-eta small { font-size: 13px; font-weight: 600; opacity: 0.92; }
+.track-eta.arrived { background: var(--green); box-shadow: none; }
+.track-eta.is-state { gap: 4px; color: #fff; box-shadow: none; text-align: center; }
+.track-eta.is-state small { font-size: 15px; font-weight: 700; opacity: 1; }
+.track-eta-place { font-size: 13px; font-weight: 600; opacity: 0.92; }
+.family-note { display: flex; align-items: center; gap: 6px; margin: -4px 0 0; }
+.track-sheet { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--line); }
+.track-sheet h2 { font-size: 22px; }
+.crew-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--radius-md); background: var(--surface-alt); border: 1px solid var(--line); }
+.crew-card small { display: block; }
+.crew-icon { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 auto; border-radius: 16px; background: var(--red-soft); color: var(--red); }
+.crew-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.crew-actions .btn { justify-content: center; }
+.count-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; }
+.track-footer { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+.track-footer .cancel-call { margin-left: auto; }
+.track-footer .cancel-call:hover { color: var(--red); border-color: var(--red); }
+.track-empty { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100%; padding: 24px; }
+
+@media (max-width: 899px) {
+  .track-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: 42% minmax(0, 1fr); }
+  .track-sheet { border-left: 0; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; margin-top: -16px; position: relative; z-index: 600; padding: 18px 14px 24px; }
+  .track-eta { top: 12px; padding: 10px 18px; }
+  .track-eta .num { font-size: 34px; }
+}
+.mini-thread audio, .case-thread audio { display: block; width: 220px; max-width: 100%; height: 36px; }
+.mini-composer .wa-mic { width: 40px; height: 40px; }
+
+/* Başqası üçün çağırış */
+.for-other-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 8px 10px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--st-teal) 12%, var(--surface)); color: var(--st-teal); font-weight: 600; }
+.for-other-note small { flex-basis: 100%; font-weight: 400; }

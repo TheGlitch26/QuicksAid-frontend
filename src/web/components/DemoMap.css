@@ -1,0 +1,41 @@
+.demo-map { position: relative; min-height: 420px; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); background-color: var(--map-bg); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 34px 34px; }
+.map-road { position: absolute; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.road-a { left: -5%; top: 34%; width: 110%; height: 12px; transform: rotate(-9deg); }
+.road-b { left: 44%; top: -5%; width: 12px; height: 110%; transform: rotate(7deg); }
+.road-c { left: -5%; top: 74%; width: 110%; height: 8px; transform: rotate(5deg); }
+.map-water { position: absolute; right: -60px; bottom: -70px; width: 240px; height: 200px; border-radius: 50%; background: var(--blue-soft); }
+.map-label { position: absolute; font-size: 12px; font-weight: 600; color: var(--muted-soft); pointer-events: none; }
+.map-badge { position: absolute; left: 12px; bottom: 10px; padding: 2px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+.map-pin { position: absolute; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 3px solid var(--surface); border-radius: 50%; color: #fff; font: 700 15px/1 var(--font-display); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3); }
+button.map-pin:hover { transform: scale(1.1); }
+.pin-government { background: var(--blue); }
+.pin-private { background: var(--ink); color: var(--bg); }
+.pin-call { background: var(--red); color: var(--on-red); z-index: 4; }
+.pin-ambulance, .pin-busy { border-radius: 9px; z-index: 3; }
+.pin-ambulance { background: var(--green); }
+.pin-busy { background: var(--orange); }
+.pin-user { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: var(--blue); box-shadow: 0 0 0 8px var(--blue-soft); z-index: 3; }
+.map-pin.selected { outline: 3px dashed var(--ink); outline-offset: 3px; transform: scale(1.15); z-index: 5; }
+
+/* Marşrut xətti və çağırışdakı ekipajın narıncı halqası */
+.map-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-route polyline { fill: none; stroke: var(--red); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 1.4; vector-effect: non-scaling-stroke; stroke-width: 4px; }
+.map-pin.ring-busy { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--orange); opacity: 0.85; }
+/* Dispetçer: ekipajın rəngi sahibinə görədir (xəstəxanadan fərqli olaraq kvadrat forma) */
+.pin-unit-government, .pin-unit-private { border-radius: 9px; z-index: 3; }
+.pin-unit-government { background: var(--blue); }
+.pin-unit-private { background: var(--ink); color: var(--bg); }
+/* Aptek: yaşıl, yumru kvadrat (xəstəxana dairəsindən fərqlənsin) */
+.pin-pharmacy { background: var(--green); border-radius: 9px; }
+
+/* Ekipaj: rəng — nəqliyyat növü (--pin), forma — dövlət dördbucaq / özəl dairə.
+   Boş ekipaj parlaq, dolu ekipaj solğun; küncdəki nöqtə (--dot) — yaşıl boş, statusun rəngi dolu. */
+.pin-unit { z-index: 3; background: var(--pin, var(--blue)); color: #fff; }
+.pin-unit.shape-government { border-radius: 9px; }
+.pin-unit.shape-private { border-radius: 50%; }
+.pin-unit.is-busy { z-index: 2; opacity: 0.42; filter: saturate(0.55); box-shadow: none; }
+.pin-unit.is-busy:hover, .pin-unit.is-busy.selected { opacity: 1; filter: none; }
+.pin-dot { position: absolute; top: -6px; right: -6px; width: 13px; height: 13px; border-radius: 50%; background: var(--dot); border: 2px solid var(--surface); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35); }
+.demo-map.is-pickable { cursor: crosshair; }
+.leaflet-map.is-pickable { cursor: crosshair; }

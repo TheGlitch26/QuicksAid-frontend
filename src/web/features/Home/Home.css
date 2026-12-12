@@ -1,0 +1,135 @@
+.sos-hero { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 24px; }
+.sos-hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; flex: 1; }
+.sos-hero-copy h2 { font-size: clamp(24px, 3vw, 30px); }
+.symptom-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.symptom-chip { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); font-weight: 600; font-size: 14px; text-align: left; line-height: 1.2; }
+.symptom-chip svg { color: var(--blue); flex: 0 0 auto; }
+.symptom-chip:hover { border-color: var(--blue); }
+.symptom-chip[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.symptom-chip[aria-pressed='true'] svg { color: inherit; }
+
+.sos-note { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.voice-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-weight: 600; font-size: 14px; }
+.voice-btn:hover { border-color: var(--blue); color: var(--blue); }
+.voice-btn.recording { border-color: var(--red); background: var(--red-soft); color: var(--red); font-variant-numeric: tabular-nums; }
+.voice-chip { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 32px; padding: 0 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 600; }
+.voice-chip button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+
+/* SOS düyməsi: iki yumşaq halqa yavaş-yavaş "nəfəs alır" (sərt yanıb-sönmə yoxdur). */
+.sos-stage { position: relative; display: grid; place-items: center; width: 240px; height: 240px; flex: 0 0 auto; }
+.sos-halo { position: absolute; border-radius: 50%; background: var(--red); pointer-events: none; }
+.halo-outer { inset: 0; opacity: 0.08; animation: sos-breathe 3.2s ease-in-out infinite; }
+.halo-inner { inset: 26px; opacity: 0.14; animation: sos-breathe 3.2s ease-in-out 0.4s infinite; }
+@keyframes sos-breathe { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.04); } }
+.sos-button { position: relative; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 2px; width: 150px; height: 150px; border: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--red) 75%, #fff) 0%, var(--red) 55%, var(--red-deep) 100%);
+  color: var(--on-red); box-shadow: 0 14px 30px color-mix(in srgb, var(--red) 40%, transparent); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.sos-button:hover { transform: scale(1.03); }
+.sos-button:active { transform: scale(0.96); box-shadow: 0 6px 16px color-mix(in srgb, var(--red) 40%, transparent); }
+.sos-button strong { font: 700 44px/1 var(--font-display); letter-spacing: 0.04em; }
+.sos-button small { font-size: 13px; font-weight: 600; opacity: 0.92; }
+
+/* "Digər seçimlər": kartlardan fərqlənsin deyə tam enli konturlu sətir */
+.more-options { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--blue); border-radius: var(--radius-md); background: var(--blue-soft); color: var(--blue); font-weight: 700; text-align: left; }
+.more-options:hover { background: var(--blue); color: var(--on-accent); }
+.more-options small { font-weight: 600; opacity: 0.85; }
+
+/* Aktiv çağırış paneli (ana səhifə) */
+.active-banner { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 20px; border: 2px solid var(--state, var(--red)); text-align: left; color: var(--ink); }
+.active-banner .state-steps.compact { margin: 8px 0 2px; max-width: 320px; }
+.active-banner small { display: block; color: var(--red); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+.active-banner strong { display: block; font-size: 17px; }
+.active-banner-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--blue); font-weight: 600; font-size: 14px; }
+.active-banner-pulse { position: relative; display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 auto; border-radius: 50%; background: var(--state, var(--red)); color: #fff; }
+.active-banner-pulse::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--state, var(--red)); opacity: 0.35; animation: sos-breathe 2.6s ease-in-out infinite; }
+.eta-big { display: grid; justify-items: center; flex: 0 0 auto; padding: 10px 16px; border-radius: 16px; background: var(--red); color: var(--on-red); }
+.eta-big .num { font-size: 34px; font-weight: 700; line-height: 1; }
+.eta-big small { color: inherit; text-transform: none; letter-spacing: 0; font-weight: 600; opacity: 0.9; }
+
+/* Kiçik xəritə + son məlum məkan, ailə kartları */
+.home-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.location-card { display: grid; gap: 0; padding: 0; overflow: hidden; }
+.mini-map { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.mini-map .demo-map, .mini-map .leaflet-map { height: 150px; min-height: 0; border-radius: 0; pointer-events: none; }
+.location-info { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.location-info small { display: block; font-size: 13px; color: var(--muted); }
+.location-info strong { display: block; overflow-wrap: anywhere; }
+.location-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 12px; background: var(--blue-soft); color: var(--blue); }
+.family-strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; list-style: none; margin: 0; }
+.family-strip > li { flex: 0 0 auto; scroll-snap-align: start; }
+.family-card { display: grid; justify-items: center; gap: 4px; width: 140px; min-height: 150px; padding: 14px 10px; text-align: center; }
+.family-card strong { font-size: 15px; }
+.family-card small { font-size: 12px; }
+.member-status { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 8px; white-space: nowrap; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.member-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.member-status.tone-green { background: var(--green-soft); color: var(--green); }
+.member-status.tone-amber { background: var(--amber-soft); color: var(--amber); }
+.member-status.tone-muted { background: var(--surface-alt); color: var(--muted); }
+.family-add { align-content: center; border-style: dashed; color: var(--blue); }
+.family-add-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue-soft); }
+
+.active-sos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; border: 2px solid var(--red); }
+.active-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.eta-box { display: grid; justify-items: end; text-align: right; flex: 0 0 auto; }
+.eta-box .num { font-size: 40px; line-height: 1; color: var(--red); }
+.eta-box small { color: var(--muted); font-size: 13px; }
+.progress-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.progress-steps li { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 4px solid var(--line); color: var(--muted); font-weight: 600; font-size: 14px; }
+.progress-steps li.done { border-color: var(--green); color: var(--ink); }
+.progress-steps li.current { border-color: var(--red); color: var(--ink); }
+.step-dot { display: grid; place-items: center; width: 20px; height: 20px; flex: 0 0 auto; border-radius: 50%; background: var(--line-strong); color: #fff; }
+.done .step-dot { background: var(--green); }
+.current .step-dot { background: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+.active-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.active-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.active-actions .cancel-call { margin-left: auto; }
+.active-actions .cancel-call:hover { color: var(--red); border-color: var(--red); }
+
+.mini-thread { display: grid; gap: 8px; max-height: 220px; overflow-y: auto; }
+.mini-thread li { display: grid; gap: 2px; justify-items: start; }
+.mini-thread li span { padding: 8px 12px; border-radius: 12px 12px 12px 4px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
+.mini-thread li.mine { justify-items: end; }
+.mini-thread li.mine span { border-radius: 12px 12px 4px 12px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.mini-thread small { font-size: 12px; color: var(--muted-soft); }
+.mini-composer { display: flex; gap: 8px; }
+.mini-composer .input { flex: 1; min-width: 0; }
+.icon-btn.send { width: 44px; height: 44px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+
+.shortcut-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shortcut { display: flex; align-items: center; gap: 12px; padding: 16px; text-align: left; color: var(--ink); }
+.shortcut:hover { border-color: var(--blue); }
+.shortcut small { display: block; color: var(--muted); font-size: 13px; }
+.shortcut strong { display: block; overflow: hidden; text-overflow: ellipsis; }
+.shortcut > svg { color: var(--muted-soft); }
+.shortcut-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px; }
+.tone-amber { background: var(--amber-soft); color: var(--amber); }
+.tone-green { background: var(--green-soft); color: var(--green); }
+.tone-blue { background: var(--blue-soft); color: var(--blue); }
+
+.direct-call { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); }
+
+@media (max-width: 1100px) {
+  .symptom-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .sos-hero { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px; }
+  .sos-stage { align-self: center; width: 230px; height: 230px; order: -1; }
+  .home-duo { grid-template-columns: minmax(0, 1fr); }
+  .active-banner { flex-wrap: wrap; }
+  .eta-big { margin-left: auto; }
+  .symptom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .active-grid { grid-template-columns: minmax(0, 1fr); }
+  .active-actions .btn { flex: 1 1 100%; }
+  .active-actions .cancel-call { margin-left: 0; }
+  .shortcut-grid { grid-template-columns: minmax(0, 1fr); }
+  .eta-box .num { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .sos-halo, .active-banner-pulse::after { animation: none; } }
+
+/* Yaxınımın aktiv çağırışı (ailə) — rəng statusdan gəlir */
+.family-alert { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 2px solid var(--state); border-left-width: 6px; text-align: left; color: var(--ink); }
+.family-alert small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; }
+.family-alert strong { display: block; font-size: 16px; color: var(--state); }
+.family-alert .state-steps.compact { margin: 8px 0 4px; max-width: 360px; }
+.shortcut-icon.tone-red { background: var(--red-soft); color: var(--red); }

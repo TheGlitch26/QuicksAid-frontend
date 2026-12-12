@@ -1,0 +1,81 @@
+/* Müdir paneli: sol menyu (yalnız müdirdə), sağda bölmə. */
+.manager { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; min-height: calc(100 * var(--vh)); background: var(--bg); }
+.manager-nav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px; height: 100vh; height: calc(100 * var(--vh)); padding: 22px 12px; background: var(--panel); color: #e5e7eb; overflow-y: auto; }
+.manager-me { display: grid; justify-items: center; gap: 4px; padding: 6px 6px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
+.manager-me strong { font-size: 15px; text-transform: uppercase; letter-spacing: 0.02em; }
+.manager-me small { color: #9ca3af; }
+.manager-logout { color: #e5e7eb; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+.manager-nav nav { display: grid; gap: 4px; }
+.manager-nav-item { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 0; border-left: 3px solid transparent; border-radius: 10px; background: none; color: #d1d5db; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.manager-nav-item svg { color: var(--st-green); }
+.manager-nav-item:hover { background: rgba(255, 255, 255, 0.06); }
+.manager-nav-item.is-active { background: rgba(255, 255, 255, 0.1); border-left-color: var(--st-green); color: #fff; }
+.manager-body { min-width: 0; display: flex; flex-direction: column; }
+.manager-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--chrome); border-bottom: 1px solid var(--line); }
+.manager-top strong { font-size: 18px; }
+.manager-main { display: grid; gap: 14px; padding: 16px 20px 40px; max-width: 1560px; width: 100%; margin: 0 auto; }
+.manager-main .live-map { min-height: 70vh; }
+
+/* Ortaq cədvəl (müdir və admin) */
+.table-scroll { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table th { padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.data-table tbody tr:hover { background: var(--surface-alt); }
+.data-table tr.is-missed td { color: var(--st-red); }
+.data-table .block, .block { display: block; }
+.overview-table tbody tr { cursor: pointer; }
+.overview-table .date-cell { min-width: 108px; padding: 8px 12px; border-left: 6px solid var(--state); background: color-mix(in srgb, var(--state) 12%, transparent); }
+.overview-table .date-cell strong, .overview-table .date-cell small { display: block; }
+.overview-table .addr-cell { max-width: 320px; }
+.overview-table td:nth-child(3) { white-space: nowrap; }
+
+.overview { display: grid; gap: 12px; }
+.overview-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.state-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.state-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.state-chip.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--line); }
+.seg button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.seg button.is-on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.team-table td .row { gap: 10px; }
+
+@media (max-width: 899px) {
+  .manager { grid-template-columns: minmax(0, 1fr); }
+  .manager-nav { position: static; height: auto; flex-direction: row; align-items: center; padding: 10px 12px; overflow-x: auto; }
+  .manager-me { display: none; }
+  .manager-nav nav { display: flex; gap: 4px; }
+  .manager-nav-item { min-height: 40px; white-space: nowrap; border-left: 0; border-bottom: 3px solid transparent; }
+  .manager-nav-item.is-active { border-bottom-color: var(--st-green); }
+  .manager-main { padding: 12px 12px 32px; }
+}
+
+/* Komanda: masa balansı və masa seçimi (müdir təyin edir) */
+.desk-balance { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; color: var(--muted); }
+.desk-cell { min-width: 140px; }
+.pending-desk { margin-top: 4px; color: var(--st-orange); font-size: 12px; }
+
+/* v0.19 — Çağırış növləri (müdir): Qırmızı / Sadə, prioritet, aktiv */
+.reasons { gap: 14px; }
+.reason-add { display: grid; gap: 10px; }
+.reason-add h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+.reason-add-grid { display: grid; grid-template-columns: minmax(200px, 1fr) auto auto auto; gap: 12px; align-items: end; }
+.reason-citizen { gap: 8px; min-height: 42px; align-items: center; }
+.reason-add-grid .field { margin: 0; }
+.kind-seg button { display: inline-flex; align-items: center; gap: 6px; }
+.kind-seg button.is-on.is-red { background: var(--st-red); color: #fff; }
+.kind-seg button.is-on.is-red .st-dot { background: #fff; }
+.reasons-table td { white-space: nowrap; }
+.reasons-table tr.is-red td:first-child { box-shadow: inset 4px 0 0 var(--st-red); }
+.reasons-table tr.is-off td { opacity: 0.55; }
+.reasons-table tr.is-off td:nth-child(3) { opacity: 1; }
+.reason-name { gap: 8px; flex-wrap: wrap; }
+.reason-name .tag { padding: 2px 8px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; }
+.reason-name .tag-new { color: var(--accent, var(--ink)); }
+.reason-name .icon-btn { width: 28px; height: 28px; }
+.reason-edit { gap: 6px; }
+.reason-edit input { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; min-width: 180px; }
+.reasons-note { display: flex; align-items: center; gap: 6px; margin: 0; }
+@media (max-width: 899px) {
+  .reason-add-grid { grid-template-columns: minmax(0, 1fr); }
+}

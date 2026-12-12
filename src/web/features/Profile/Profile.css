@@ -1,0 +1,109 @@
+.profile-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.medical-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.medical-notes { display: grid; gap: 4px; padding: 12px; border-radius: var(--radius-md); background: var(--surface-alt); border: 1px solid var(--line); }
+.medical-notes p { white-space: pre-line; overflow-wrap: anywhere; }
+.medical-facts, .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.medical-facts div, .facts div { padding: 12px; border-radius: var(--radius-md); background: var(--surface-alt); border: 1px solid var(--line); }
+.medical-facts dt, .facts dt { font-size: 13px; color: var(--muted); }
+.medical-facts dd, .facts dd { margin: 2px 0 0; font-weight: 600; }
+.medical-facts .blood { font-size: 26px; color: var(--red); }
+.facts dd { font-size: 20px; }
+.record-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto; border-radius: 10px; background: var(--blue-soft); color: var(--blue); }
+.record-link { border: 0; background: none; padding: 0; text-align: left; }
+.record-link:hover strong { text-decoration: underline; }
+.privacy-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--blue-soft); color: var(--blue); font-size: 13px; }
+
+.member-list { display: grid; gap: 10px; }
+.member { display: grid; gap: 12px; }
+.member strong, .member small { display: block; }
+.invite-code { justify-content: space-between; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface); }
+.member-permissions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.member-permissions .icon-btn { margin-left: auto; }
+.demo-family { display: grid; gap: 10px; border-style: dashed; border-color: var(--amber); }
+.reply-name { min-width: 64px; }
+
+.history-list { display: grid; gap: 10px; }
+.history-item { padding: 0; overflow: hidden; }
+.history-toggle { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border: 0; background: none; text-align: left; flex-wrap: wrap; }
+.history-toggle strong, .history-toggle small { display: block; }
+.history-date { min-width: 96px; color: var(--muted); }
+.history-toggle .turn { transform: rotate(90deg); }
+.history-detail { display: grid; gap: 14px; padding: 0 16px 16px; }
+.event-list { display: grid; gap: 8px; }
+.event-list li { display: flex; gap: 12px; font-size: 14px; }
+.event-list time { color: var(--muted); min-width: 48px; }
+
+.qr-modal { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.qr-code { width: 190px; height: 190px; border-radius: var(--radius-md); border: 12px solid #fff; outline: 1px solid var(--line); background-color: #fff; background-image: radial-gradient(#0b1626 42%, transparent 44%); background-size: 14px 14px; }
+
+@media (max-width: 899px) {
+  .profile-grid { grid-template-columns: minmax(0, 1fr); }
+  .medical-facts { grid-template-columns: 1fr 1fr; }
+  .medical-facts div:last-child { grid-column: 1 / -1; }
+  .profile-head .row { width: 100%; }
+  .profile-head .row .btn { flex: 1; }
+  .history-date { min-width: 0; width: 100%; }
+}
+
+/* Ayarlar */
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.settings-col { display: grid; gap: 16px; align-content: start; }
+.settings-grid .btn { justify-self: start; }
+@media (max-width: 899px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Yardım: Netflix tipli sual siyahısı */
+.help-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.faq-wrap { display: grid; gap: 8px; }
+.faq { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-q { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 12px 4px; border: 0; background: none; color: var(--ink); font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+.faq-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.faq-toggle { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-alt); color: var(--ink); transition: background 0.2s, transform 0.2s; }
+.faq-item.open .faq-toggle { background: var(--accent); color: var(--on-accent); transform: rotate(0deg); }
+.faq-a { padding: 0 4px 18px; color: var(--muted); line-height: 1.6; }
+.medical-records dd { margin: 0; font-size: 14px; }
+
+/* Təcili tibbi kart: 4 vizual plitə */
+.medical-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.med-tile { display: grid; align-content: start; gap: 4px; min-height: 112px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-alt); }
+.med-tile small { color: var(--muted); font-size: 13px; font-weight: 600; }
+.med-tile strong { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.med-tile-icon { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 4px; border-radius: 11px; background: var(--surface); }
+.tile-blood { background: var(--red-soft); border-color: transparent; }
+.tile-blood .med-tile-icon { background: var(--red); color: var(--on-red); }
+.tile-blood strong { font-size: 34px; line-height: 1; color: var(--red); }
+.tile-allergy .med-tile-icon { color: var(--red); }
+.tile-allergy.has-value { border: 2px solid var(--red); background: var(--surface); }
+.tile-meds .med-tile-icon { color: var(--amber); }
+.tile-conditions .med-tile-icon { color: var(--blue); }
+@media (max-width: 480px) { .medical-tiles { grid-template-columns: minmax(0, 1fr); } .med-tile { min-height: 0; } }
+
+/* Şəxsiyyət vəsiqəsi (FİN, seriya) */
+.identity-card { display: flex; gap: 16px; align-items: flex-start; }
+.identity-card img { width: 72px; height: 90px; flex: 0 0 auto; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
+.identity-card h3 { font-size: 17px; }
+.identity-facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 8px 0; }
+.identity-facts dt { font-size: 12px; color: var(--muted); }
+.identity-facts dd { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+.eye-btn.static { position: static; }
+
+/* Yardım: rəsmi müraciət forması */
+.faq-group + .faq-group { margin-top: 18px; }
+.faq-group-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--blue); }
+.appeal-warning { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--red-soft); color: var(--ink); font-size: 14px; }
+.appeal-warning svg { flex: 0 0 auto; margin-top: 2px; color: var(--red); }
+.appeal-receipt { display: grid; justify-items: start; gap: 12px; }
+.appeal-receipt-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--green-soft); color: var(--green); }
+.appeal-facts { display: grid; gap: 8px; width: 100%; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-alt); }
+.appeal-facts div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.appeal-facts dt { color: var(--muted); font-size: 14px; }
+.appeal-facts dd { margin: 0; font-weight: 700; }
+
+/* Ailə → "Mən kimin təcili əlaqəsiyəm": yaxınımın çağırışı */
+.linked-call { display: grid; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--state); }
+.linked-call strong { display: inline-flex; align-items: center; gap: 6px; }
+.linked-map { position: relative; height: 220px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line); }
+.linked-map .demo-map, .linked-map .leaflet-map { height: 100%; min-height: 0; border-radius: 0; }
+.linked-map-place { position: absolute; left: 8px; bottom: 8px; z-index: 500; display: inline-flex; align-items: center; gap: 4px; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px; background: var(--surface); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15); font-size: 12px; font-weight: 600; }
+.help-terms { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; }

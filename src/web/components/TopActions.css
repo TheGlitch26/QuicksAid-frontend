@@ -1,0 +1,18 @@
+/* Tema, dil və bildiriş düymələri (ortaq) */
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; background: var(--red); color: var(--on-red); font-size: 12px; font-weight: 700; }
+.bell-wrap { position: relative; }
+.panel-scrim { position: fixed; inset: 0; z-index: 39; }
+.notification-panel { position: absolute; z-index: 40; right: 0; top: calc(100% + 10px); width: 360px; max-height: 70vh; overflow-y: auto; display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.notification-list { display: grid; }
+.notification-list li { display: flex; gap: 12px; padding: 12px 8px; border-top: 1px solid var(--line); border-radius: 8px; }
+.notification-list li.is-unread { background: var(--surface-alt); }
+.notification-list li.is-unread strong::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--accent); }
+.notification-list p { font-size: 14px; color: var(--muted); }
+.notification-list small { font-size: 12px; color: var(--muted-soft); }
+.notification-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 10px; background: var(--blue-soft); color: var(--blue); }
+.notification-icon.type-sos { background: var(--red-soft); color: var(--red); }
+.notification-icon.type-family { background: var(--green-soft); color: var(--green); }
+.notification-icon.type-medication { background: var(--amber-soft); color: var(--amber); }
+@media (max-width: 899px) {  .notification-panel { position: fixed; left: 8px; right: 8px; top: 64px; width: auto; max-height: calc(100 * var(--vh) - 150px); } }
+@media (max-width: 380px) {  .top-actions { gap: 5px; } }
